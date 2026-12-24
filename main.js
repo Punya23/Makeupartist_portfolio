@@ -59,17 +59,17 @@ $$('.reels video').forEach((v) => {
   v.addEventListener('click', () => (v.paused ? play(v) : v.pause()));
 });
 
-/* The header floats over the opening look and gets a solid strip after it.
-   The booking bar shows between the look and the form. */
-const book = $('#book');
-const inView = { look: true, contact: false };
-const bookWatch = new IntersectionObserver((entries) => {
-  entries.forEach((e) => { inView[e.target.id] = e.isIntersecting; });
-  $('.bar').classList.toggle('on-dark', inView.look);
-  book.classList.toggle('is-up', !inView.look && !inView.contact);
-});
-bookWatch.observe($('#look'));
-bookWatch.observe($('#contact'));
+/* The header floats over the opening look and gets a solid strip the moment the look
+   starts to scroll away. The booking bar shows once the look is gone, until the form. */
+const inView = { opening: true, look: true, form: false };
+const watch = (key, selector, rootMargin) => new IntersectionObserver((entries) => {
+  inView[key] = entries.at(-1).isIntersecting;
+  $('.bar').classList.toggle('is-over', inView.opening);
+  $('#book').classList.toggle('is-up', !inView.look && !inView.form);
+}, { rootMargin }).observe($(selector));
+watch('opening', '#look', '-95% 0px 0px');
+watch('look', '#look', '0px');
+watch('form', '#contact', '0px');
 
 /* Enquiry: compose the WhatsApp message, then let the form submit itself. */
 const today = new Date();

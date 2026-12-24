@@ -1,7 +1,7 @@
-/* The look, applied live.
-   One marble bust (Harriet Hosmer's Zenobia, c.1859, scanned by Three D Scans).
-   Scrolling the #look section scrubs one GSAP timeline: skin, eyes, cheeks,
-   lips, hair, jewellery. Nothing is pre-rendered; makeup is painted in the shader. */
+/* "Dhruvi" in lip gloss.
+   The letters are real geometry (Fraunces Soft Black Italic, inflated). They land one by
+   one, then on scroll they move apart, four brides stand between them, and the gloss
+   takes the colour of each outfit. Colours and photos come from the .step items in the HTML. */
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -10,167 +10,185 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 const root = document.documentElement;
 const section = document.getElementById('look');
 const canvas = document.getElementById('look-canvas');
+const foot = section.querySelector('.hero-foot');
 const { gsap } = window;
 
 /* The head script sets is-live unless reduced motion is on. If WebGL, GSAP or the
-   model is missing, drop it and the section is a plain list of steps with a picture. */
+   letters are missing, drop it and the section is a plain list of looks with photos. */
 if (root.classList.contains('is-live')) {
   start().catch((err) => {
-    console.warn('3D look unavailable, showing the static version.', err);
+    console.warn('3D name unavailable, showing the static version.', err);
     root.classList.remove('is-live');
   });
 }
 
+const VIEW = 10; // world units from the top to the bottom of the screen, at z = 0
+const FOV = 32;
+
 async function start() {
   if (!gsap) throw new Error('GSAP did not load');
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
-
-  const base = new URL('../assets/3d/', import.meta.url);
-  const [gltf, makeup, buds] = await Promise.all([
-    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(new URL('bride.glb', base).href),
-    new THREE.TextureLoader().loadAsync(new URL('makeup.webp', base).href),
-    fetch(new URL('gajra.json', base)).then((r) => { if (!r.ok) throw new Error(`gajra ${r.status}`); return r.json(); }),
-  ]);
-
-  /* ---------- Scene ---------- */
-  let dpr = Math.min(devicePixelRatio || 1, 2);
   renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.shadowMap.autoUpdate = false; // bust and key light never move; the camera does
-  renderer.shadowMap.needsUpdate = true;
 
+  // Where each letter goes when a bride steps in: x and y from -1 to 1 across the picture,
+  // z towards the viewer, size against its size in the name, and tilt.
+  const APART = [
+    { x: -0.74, y: 0.62, z: -2.4, size: 1.35, tilt: 0.16 }, // D
+    { x: 0.78, y: 0.66, z: -3.0, size: 1.3, tilt: -0.14 }, // h
+    { x: -0.98, y: 0.2, z: -1.6, size: 1.25, tilt: -0.2 }, // r
+    { x: 1.02, y: 0.22, z: -1.3, size: 1.2, tilt: 0.18 }, // u
+    { x: -0.86, y: -0.14, z: 1.7, size: 0.85, tilt: 0.22 }, // v
+    { x: 0.9, y: -0.1, z: 2.0, size: 0.85, tilt: -0.16 }, // i
+    { x: 0.1, y: 0.86, z: -1.8, size: 1.2, tilt: 0 }, // the dot
+  ];
+
+  const steps = gsap.utils.toArray('.step', section);
+  const textures = new THREE.TextureLoader();
+  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(new URL('../assets/3d/dhruvi.glb', import.meta.url).href);
+
+  /* ---------- Light: a makeup mirror's worth of soft panels ---------- */
   const scene = new THREE.Scene();
   scene.environment = softboxes(renderer);
-  const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 60);
+  const key = new THREE.DirectionalLight('#ffffff', 1.5);
+  key.position.set(-3, 5, 6);
+  scene.add(key);
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 60);
+  camera.position.z = VIEW / 2 / Math.tan(THREE.MathUtils.degToRad(FOV / 2));
 
-  const key = new THREE.DirectionalLight('#fff5ec', 0);
-  key.position.set(-3.2, 4.2, 4.6);
-  key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024);
-  key.shadow.radius = 6;
-  key.shadow.normalBias = 0.02;
-  Object.assign(key.shadow.camera, { left: -2.2, right: 2.2, top: 2, bottom: -2.6, near: 1, far: 13 });
-  const rim = new THREE.DirectionalLight('#ffe0d8', 0);
-  rim.position.set(4, 2.6, -4.5);
-  rim.castShadow = true; // otherwise it lights the far side of the nose
-  rim.shadow.mapSize.set(512, 512);
-  rim.shadow.normalBias = 0.03;
-  rim.shadow.camera.copy(key.shadow.camera);
-  const fill = new THREE.DirectionalLight('#ffe9dc', 0);
-  fill.position.set(2.2, -0.4, 6);
-  const back = new THREE.DirectionalLight('#fff4ea', 0);
-  back.position.set(-3.5, 3, -5);
-  scene.add(key, rim, back, fill);
-
-  /* ---------- Bust ---------- */
-  const u = {
-    uMakeup: { value: makeup }, uDequant: { value: new THREE.Matrix4() },
-    uSkin: { value: 0 }, uBrow: { value: 0 }, uShadow: { value: 0 }, uLiner: { value: 0 },
-    uBlush: { value: 0 }, uLips: { value: 0 }, uHair: { value: 0 }, uGold: { value: 0 }, uCloth: { value: 0 },
-  };
-  makeup.colorSpace = THREE.NoColorSpace;
-  makeup.anisotropy = 4;
-
-  let mesh;
-  gltf.scene.traverse((o) => { if (o.isMesh) mesh = o; });
-  mesh.geometry.setAttribute('aPart', mesh.geometry.attributes.color);
-  mesh.geometry.deleteAttribute('color');
-  mesh.material = bustMaterial(u);
-  mesh.castShadow = mesh.receiveShadow = true;
-  scene.add(gltf.scene);
+  /* ---------- Letters ---------- */
+  const css = (el, name) => getComputedStyle(el).getPropertyValue(name).trim();
+  const gloss = new THREE.MeshPhysicalMaterial({ color: css(section, '--gloss'), roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.035 });
   gltf.scene.updateMatrixWorld(true);
-  u.uDequant.value.copy(mesh.matrixWorld);
-
-  const gajra = jasmine(buds);
-  scene.add(gajra.mesh);
-
-  /* ---------- Camera moves ---------- */
-  // Every shot: which side, how far, where it looks, how the bust sits in frame, and
-  // how far it backs off on squarer screens (room).
-  const light = { on: 0 };
-  const sway = { x: 0, y: 0 };
-  let wide = false;
-
-  const shots = {
-    hero: { yaw: -0.36, pitch: -0.02, dist: 7.7, x: 0, y: -0.28, z: -0.6, lift: 0.125, room: 1 },
-    skin: { yaw: 0.3, pitch: -0.08, dist: 5.6, x: 0, y: -0.02, z: -0.2, lift: -0.1, room: 0 },
-    eyes: { yaw: -0.2, pitch: -0.12, dist: 3.5, x: 0, y: 0.02, z: 0, lift: -0.08, room: 0 },
-    face: { yaw: 0.34, pitch: -0.1, dist: 4.1, x: 0, y: -0.2, z: 0, lift: -0.1, room: 0 },
-    lips: { yaw: 0.02, pitch: -0.14, dist: 3.3, x: 0, y: -0.24, z: 0, lift: -0.08, room: 0 },
-    hair: { yaw: 2.72, pitch: 0.1, dist: 6.9, x: -0.05, y: 0.12, z: -0.95, lift: -0.09, room: 0.3 },
-    gold: { yaw: 5.78, pitch: 0.0, dist: 6.2, x: 0, y: 0.18, z: -0.4, lift: -0.08, room: 0.3 },
-    full: { yaw: 6.06, pitch: -0.03, dist: 8.8, x: 0, y: -0.36, z: -0.6, lift: -0.075, room: 0.5 },
-  };
-
-  const cam = { ...shots.hero };
-
-  /* ---------- Timeline: one unit of time is one step of scroll ---------- */
-  const steps = gsap.utils.toArray('.step', section);
-  const tl = gsap.timeline({ paused: true, defaults: { ease: 'sine.inOut', duration: 1 } });
-  const to = (name, at, d = 0.7) => tl.to(cam, { ...shots[name], duration: d }, at);
-  const paint = (name, at, d = 0.5) => tl.to(u[name], { value: 1, duration: d, ease: 'none' }, at);
-  tl.to('.hero', { autoAlpha: 0, y: -60, duration: 0.32, ease: 'power1.in' }, 0.06);
-
-  to('skin', 0.1); paint('uSkin', 0.45, 0.65);
-  to('eyes', 1.25, 0.6); paint('uBrow', 1.7, 0.3); paint('uShadow', 1.85, 0.4); paint('uLiner', 2.12, 0.35);
-  to('face', 2.6, 0.55); paint('uBlush', 2.95, 0.45);
-  to('lips', 3.4, 0.4); paint('uLips', 3.62, 0.5);
-  to('hair', 4.2, 0.9); paint('uHair', 4.45, 0.6); tl.to(gajra.grow, { value: 1, duration: 0.6, ease: 'none' }, 4.75);
-  to('gold', 5.65, 0.9); paint('uGold', 5.95, 0.45); paint('uCloth', 6.1, 0.6);
-  to('full', 6.85, 0.75);
-  tl.to(section, { '--dawn': 1, duration: 0.6, ease: 'none' }, 6.95);
-
-  // Captions hold still while their step is painted, then hand over.
-  const cues = [0.42, 1.6, 2.85, 4.4, 5.95, 7.25];
-  steps.forEach((el, i) => {
-    tl.fromTo(el, { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: 0.2, ease: 'power2.out' }, cues[i]);
-    if (cues[i + 1]) tl.to(el, { autoAlpha: 0, y: -18, duration: 0.16, ease: 'power2.in' }, cues[i + 1] - 0.28);
+  const meshes = [];
+  gltf.scene.traverse((o) => { if (o.isMesh) meshes.push(o); });
+  const letters = meshes.sort((a, b) => a.name.localeCompare(b.name)).map((mesh) => {
+    const box = new THREE.Box3().setFromObject(mesh);
+    const home = box.getCenter(new THREE.Vector3()); // place in the word, in em
+    const size = box.getSize(new THREE.Vector3());
+    const pivot = new THREE.Group();
+    mesh.material = gloss;
+    pivot.add(mesh);
+    mesh.position.sub(home);
+    scene.add(pivot);
+    return { pivot, home, size, name: { x: 0, y: 0, s: 1 }, land: 0, apart: 0, spin: 0 };
   });
-  tl.to({}, { duration: 0.35 }, 7.65); // rest on the finished look
+  const dot = letters.at(-1);
+
+  /* ---------- Brides ---------- */
+  const brides = steps.map((el, i) => {
+    const img = el.querySelector('img');
+    // The name does not wait for photos; each goes to the GPU on arrival, so scrolling never stalls on it.
+    const map = textures.load(img.src, (t) => renderer.initTexture(t));
+    map.colorSpace = THREE.SRGBColorSpace;
+    const mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(1, 1),
+      new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, toneMapped: false }),
+    );
+    mesh.renderOrder = i;
+    scene.add(mesh);
+    return { mesh, aspect: img.getAttribute('width') / img.getAttribute('height'), bust: el.hasAttribute('data-bust'), in: 0, out: 0 };
+  });
+
+  /* ---------- Scroll timeline: 1.3 units per bride ---------- */
+  const STEP = 1.3;
+  const tl = gsap.timeline({ paused: true, defaults: { ease: 'sine.inOut' } });
+  tl.to(section, { '--veil': 1, duration: 0.3 }, 0.3);
+  tl.to(foot, { autoAlpha: 0, y: -40, duration: 0.25, ease: 'power1.in' }, 0.04);
+  letters.forEach((l, i) => tl.to(l, { apart: 1, duration: 0.75, ease: 'power2.inOut' }, 0.1 + i * 0.02));
+  steps.forEach((el, k) => {
+    const t = k * STEP + 0.12;
+    const shade = new THREE.Color(css(el, '--gloss'));
+    tl.to(gloss.color, { r: shade.r, g: shade.g, b: shade.b, duration: 0.6 }, t);
+    tl.to(section, { '--page': css(el, '--page'), duration: 0.6 }, t);
+    letters.forEach((l, i) => tl.to(l, { spin: (k + 1) * Math.PI * 2 * (i % 2 ? -1 : 1), duration: 0.8 }, t + i * 0.025));
+    tl.to(brides[k], { in: 1, duration: 0.7, ease: 'power3.out' }, t + 0.12);
+    if (k) tl.to(brides[k - 1], { out: 1, duration: 0.45, ease: 'power2.in' }, t);
+    tl.fromTo(el, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 0.22, ease: 'power2.out' }, t + 0.5);
+    if (k < steps.length - 1) tl.to(el, { autoAlpha: 0, y: -18, duration: 0.18, ease: 'power2.in' }, t + STEP - 0.12);
+  });
+  tl.to({}, { duration: 0.4 }); // rest on the last look
 
   /* ---------- Opening, second by second (runs once, on the clock) ---------- */
-  const intro = gsap.timeline({ paused: true });
-  const from = { ...shots.hero, yaw: -3.05, dist: 8.8 }; // back to camera, bun first
-  const opening = { t: 0 };
-  intro
-    .to(light, { on: 1, duration: 2.6, ease: 'power2.inOut' }, 0) //        0.0s light comes up on the bun
-    .to(opening, { t: 1, duration: 3.4, ease: 'power3.inOut' }, 0.15) //    0.2s she turns to face you
+  const opening = gsap.timeline({ paused: true });
+  letters.slice(0, -1).forEach((l, i) => opening.to(l, { land: 1, duration: 1.15, ease: 'back.out(1.5)' }, 0.1 + i * 0.16));
+  opening.to(dot, { land: 1, duration: 0.95, ease: 'bounce.out' }, 1.35); // the bindi lands last
 
-  /* ---------- Frame ---------- */
-  const pose = { ...cam };
-  function place(time) {
-    // During the opening, blend from the turned-away pose into wherever scroll says we are.
-    for (const k in pose) pose[k] = from[k] + (cam[k] - from[k]) * opening.t;
-    const yaw = pose.yaw + sway.x * 0.09 + Math.sin(time * 0.35) * 0.025;
-    const pitch = pose.pitch + sway.y * 0.05 + Math.sin(time * 0.27) * 0.008;
-    // Framed for a 390x844 phone. Narrower screens step back; so do squarer ones, where the
-    // name is taller relative to the page, for the shots that leave it room.
-    const squat = camera.aspect / 0.462;
-    const d = pose.dist * (wide ? 1.05 : 1.34 * Math.max(1, 1 / squat, 1 + (squat - 1) * pose.room));
-    camera.position.set(
-      pose.x + Math.sin(yaw) * Math.cos(pitch) * d,
-      pose.y + Math.sin(pitch) * d,
-      pose.z + Math.cos(yaw) * Math.cos(pitch) * d,
-    );
-    camera.lookAt(pose.x, pose.y, pose.z);
-    // Slide the picture, not the camera, so text always has its own space.
-    const w = size.w, h = size.h;
-    camera.setViewOffset(w, h, wide ? -w * 0.19 : 0, (wide ? -0.03 : -pose.lift) * h, w, h);
-  }
-
-  const size = { w: 0, h: 0 };
+  /* ---------- Layout ---------- */
+  const size = { w: 0, h: 0, wide: false };
+  let dpr = Math.min(devicePixelRatio || 1, 2);
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
-    if (!w || !h || (w === size.w && h === size.h)) return;
-    size.w = w; size.h = h;
-    wide = w > h * 1.05;
+    if (!w || !h) return;
+    Object.assign(size, { w, h, wide: w > h * 1.05 }); // same switch as the CSS
     camera.aspect = w / h;
+    camera.updateProjectionMatrix();
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
+    setName();
   }
-  new ResizeObserver(resize).observe(canvas);
-  resize();
+
+  // Phones: Dh / ru / vi, stacked as large as they go. Wide screens: one line.
+  function setName() {
+    const rows = size.wide ? [[0, 1, 2, 3, 4, 5, 6]] : [[0, 1], [2, 3], [4, 5, 6]];
+    const unit = VIEW / size.h, W = size.w * unit;
+    const top = VIEW / 2 - 68 * unit;
+    const bottom = VIEW / 2 - Math.min(size.wide ? size.h * 0.74 : size.h, foot.offsetTop - 20) * unit;
+    const lead = 0.03; // em between rows
+    const lines = rows.map((row) => {
+      const left = Math.min(...row.map((i) => letters[i].home.x - letters[i].size.x / 2));
+      const right = Math.max(...row.map((i) => letters[i].home.x + letters[i].size.x / 2));
+      const low = Math.min(...row.map((i) => letters[i].home.y - letters[i].size.y / 2));
+      const high = Math.max(...row.map((i) => letters[i].home.y + letters[i].size.y / 2));
+      return { row, mid: (left + right) / 2, low, high, wide: right - left };
+    });
+    const widest = Math.max(...lines.map((l) => l.wide));
+    lines.forEach((l) => { l.k = Math.min(1.2, widest / l.wide); }); // shorter rows are set larger, like a poster
+    const tall = lines.reduce((sum, l) => sum + (l.high - l.low) * l.k, 0) + lead * (lines.length - 1);
+    const s = Math.min((W * 0.9) / widest, (top - bottom) / tall);
+    let y = (top + bottom) / 2 + (tall * s) / 2;
+    lines.forEach((l) => {
+      const e = s * l.k;
+      l.row.forEach((i) => Object.assign(letters[i].name, { x: (letters[i].home.x - l.mid) * e, y: y - (l.high - letters[i].home.y) * e, s: e }));
+      y -= (l.high - l.low) * e + lead * s;
+    });
+  }
+
+  /* ---------- Frame ---------- */
+  const sway = { x: 0, y: 0 };
+  let lean = 0;
+  const mix = (a, b, t) => a + (b - a) * t;
+  function pose(time) {
+    const W = (size.w / size.h) * VIEW;
+    const cx = size.wide ? W * 0.21 : 0; // words sit on the left on wide screens
+    const half = Math.min(W / 2, VIEW * 0.42);
+    const clear = size.wide ? (34 * VIEW) / size.h : 0; // keep the letters under the menu, which is tall on a sideways phone
+    letters.forEach((l, i) => {
+      const n = l.name, a = APART[i], m = l.apart, off = 1 - l.land;
+      const drop = l === dot ? off * VIEW * 0.9 : -off * VIEW * 0.75;
+      l.pivot.position.set(
+        mix(n.x, cx + a.x * half, m),
+        mix(n.y, a.y * VIEW * 0.5 - clear, m) + drop + Math.sin(time * 0.8 + i * 1.1) * mix(0.03, 0.09, m),
+        mix(0, a.z, m),
+      );
+      l.pivot.scale.setScalar(n.s * mix(1, a.size * (size.wide ? 0.78 : 1), m));
+      l.pivot.rotation.set(
+        lean + sway.y * 0.18 + (l === dot ? 0 : off * 1.6),
+        l.spin + sway.x * 0.3 + Math.sin(time * 0.5 + i * 0.9) * 0.14,
+        a.tilt * m,
+      );
+    });
+    brides.forEach((b) => {
+      b.mesh.visible = b.in > 0 && b.out < 1;
+      if (!b.mesh.visible) return;
+      // Portraits that the camera cropped at the sides run off the screen; full figures stand in it.
+      let h = b.bust ? gsap.utils.clamp(VIEW * 0.6, VIEW * 0.84, (W * 1.14) / b.aspect) : VIEW * 0.8;
+      if (size.wide) h = VIEW * (b.bust ? 0.84 : 0.92);
+      const s = mix(0.94, 1, b.in) * mix(1, 0.93, b.out);
+      b.mesh.scale.set(h * b.aspect * s, h * s, 1);
+      b.mesh.position.set(cx + sway.x * -0.12, -VIEW / 2 + (h * s) / 2 - (1 - b.in) * h * 1.02 - 0.05, 0.2);
+      b.mesh.material.opacity = 1 - b.out;
+    });
+  }
 
   let progress = -1, visible = true, last = 0, slow = 0, frames = 0;
   function scrollTarget() {
@@ -180,31 +198,32 @@ async function start() {
   function frame(ms) {
     const dt = Math.min((ms - last) / 1000 || 0.016, 0.1);
     last = ms;
-    const want = scrollTarget();
+    const want = scrollTarget(), was = progress;
     // Frame-rate independent catch-up: smooth on a flick, never laggy.
-    progress = progress < 0 ? want : progress + (want - progress) * (1 - Math.exp(-dt * 7));
+    progress = was < 0 ? want : was + (want - was) * (1 - Math.exp(-dt * 7));
     if (Math.abs(want - progress) < 0.0002) progress = want;
     tl.progress(progress);
-    root.classList.toggle('past-hero', progress > 0.03);
-    root.classList.toggle('is-dawn', progress > 0.918);
-
-    const l = light.on;
-    key.intensity = 2.5 * l; fill.intensity = 0.85 * l; rim.intensity = 1.9 * l; back.intensity = 0.4 + 1.7 * l;
-    scene.environmentIntensity = 0.08 + 0.5 * l;
-    gajra.update();
-    place(ms / 1000);
+    // Letters lean into a scroll and settle back.
+    const speed = was < 0 ? 0 : (progress - was) / dt;
+    lean += (gsap.utils.clamp(-0.45, 0.45, speed * 1.6) - lean) * (1 - Math.exp(-dt * 5));
+    scene.environmentRotation.y = Math.sin(progress * 14 + ms * 0.0003) * 0.6; // highlights slide along the gloss
+    pose(ms / 1000);
     renderer.render(scene, camera);
 
     // Phones that cannot hold ~45fps get fewer pixels, not fewer frames.
     if (++frames > 30 && dt > 0.022) slow++; else slow = Math.max(0, slow - 0.5);
-    if (slow > 24 && dpr > 1) { dpr = Math.max(1, dpr - 0.35); slow = 0; renderer.setPixelRatio(dpr); renderer.setSize(size.w, size.h, false); }
+    if (slow > 24 && dpr > 1) { dpr = Math.max(1, dpr - 0.35); slow = 0; resize(); }
   }
   const sync = () => renderer.setAnimationLoop(visible && !document.hidden ? frame : null);
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }).observe(section);
-  document.addEventListener('visibilitychange', sync);
-  // Phones drop the GPU context of background tabs. Three re-uploads the model; what we baked is ours to redo.
-  canvas.addEventListener('webglcontextrestored', () => { scene.environment = softboxes(renderer); renderer.shadowMap.needsUpdate = true; });
 
+  resize();
+  const watch = new ResizeObserver(resize);
+  watch.observe(canvas);
+  watch.observe(foot); // its height changes when the web font arrives
+  new IntersectionObserver((entries) => { visible = entries.at(-1).isIntersecting; sync(); }).observe(section);
+  document.addEventListener('visibilitychange', sync);
+  // Phones drop the GPU context of background tabs. Three re-uploads the rest; the baked light is ours to redo.
+  canvas.addEventListener('webglcontextrestored', () => { scene.environment = softboxes(renderer); });
   addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
     gsap.to(sway, { x: (e.clientX / innerWidth) * 2 - 1, y: (e.clientY / innerHeight) * 2 - 1, duration: 1.2, overwrite: true });
@@ -213,163 +232,26 @@ async function start() {
   await renderer.compileAsync(scene, camera);
   root.classList.add('is-ready');
   // Arriving mid-page (refresh, back button): skip the opening.
-  if (scrollTarget() > 0.02) intro.progress(1); else intro.play();
+  if (scrollTarget() > 0.02) opening.progress(1); else opening.play();
   sync();
 }
 
-/* Reflections come from four glowing panels, like a makeup artist's softboxes. */
 function softboxes(renderer) {
   const s = new THREE.Scene();
+  s.background = new THREE.Color('#5d2a30');
   const panel = (color, power, w, h, x, y, z) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(power), side: THREE.DoubleSide }));
-    m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m);
+    m.position.set(x, y, z);
+    m.lookAt(0, 0, 0);
+    s.add(m);
   };
-  s.background = new THREE.Color('#2b1c1c');
-  panel('#fff3e6', 9, 5, 7, -7, 4, 6);
-  panel('#ffe1d6', 4, 3, 8, 8, 2, 2);
-  panel('#ffffff', 5, 9, 2.5, 0, 9, -1);
-  panel('#ffeee6', 4, 6, 6, 2, 3, -9);
+  panel('#ffffff', 10, 3, 9, -6, 4, 6);
+  panel('#ffe9e2', 5, 8, 3, 2, 9, 2);
+  panel('#ffd9cf', 3, 3, 7, 8, 0, 3);
+  panel('#ffffff', 2, 9, 2, 0, -7, 5);
+  panel('#ffb7a8', 0.6, 8, 8, 0, 0, -9);
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const env = pmrem.fromScene(s, 0.03).texture;
+  const env = pmrem.fromScene(s, 0.02).texture;
   pmrem.dispose();
   return env;
-}
-
-function bustMaterial(u) {
-  const c = (hex) => ({ value: new THREE.Color(hex) });
-  Object.assign(u, {
-    cMarble: c('#e9e2de'), cVein: c('#b9aca8'), cSkin: c('#d6a586'), cSkinDeep: c('#ad7459'),
-    cLips: c('#9c1228'), cShadow: c('#6e2320'), cShimmer: c('#ffc79c'), cInk: c('#0d0607'), cBrow: c('#2a1510'),
-    cBlush: c('#b8433f'), cGlow: c('#ffd9b0'), cHair: c('#160c0a'), cGold: c('#e2a63c'), cCloth: c('#a00c26'),
-  });
-  const mat = new THREE.MeshStandardMaterial({ roughness: 0.5 });
-  mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, u);
-    sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec4 aPart; uniform mat4 uDequant; varying vec4 vPart; varying vec3 vP; varying vec3 vN;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPart = aPart; vP = (uDequant * vec4(position, 1.)).xyz; vN = objectNormal;');
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>
-        uniform sampler2D uMakeup;
-        uniform float uSkin, uBrow, uShadow, uLiner, uBlush, uLips, uHair, uGold, uCloth;
-        uniform vec3 cMarble, cVein, cSkin, cSkinDeep, cLips, cShadow, cShimmer, cInk, cBrow, cBlush, cGlow, cHair, cGold, cCloth;
-        varying vec4 vPart; varying vec3 vP; varying vec3 vN;
-        float hash(vec3 p) { p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
-        float noise(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f);
-          return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
-                     mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z); }
-        // p: how much is applied. t: where on the stroke this pixel sits (0 first, 1 last).
-        float stroke(float p, float t) { return smoothstep(0., .22, p * 1.22 - t); }
-        float gRough, gMetal, gEdge;`)
-      .replace('#include <color_fragment>', `#include <color_fragment>
-        float ao = vPart.r;
-        // How much of this pixel belongs to each part; always adds up to 1, so borders stay clean
-        vec3 part = smoothstep(.3, .7, vPart.gba);
-        part /= max(1., part.x + part.y + part.z);
-        float isHair = part.x, isGold = part.y, isCloth = part.z, isSkin = 1. - isHair - isGold - isCloth;
-        float n1 = noise(vP * 3.1), n2 = noise(vP * 9. + n1 * 3.);
-
-        // Bare stone, faintly veined
-        float vein = pow(1. - abs(sin((vP.x * 1.7 + vP.y * 2.3 + vP.z) * 2. + n1 * 5. + n2 * 1.4)), 9.);
-        vec3 stone = mix(cMarble, cVein, vein * .45 + (n2 - .5) * .12), col = stone;
-        float stoneRough = .42 + n2 * .12;
-        gRough = stoneRough; gMetal = 0.;
-
-        // Straight-on projection of the painted makeup map
-        vec2 f = vec2(vP.x, vP.y * .9945 + vP.z * .1045) / 1.24 + .5;
-        float facing = smoothstep(.05, .35, vN.z) * step(-.75, vP.z) * isSkin * step(0., f.x) * step(f.x, 1.) * step(0., f.y) * step(f.y, 1.);
-        vec3 A = texture2D(uMakeup, vec2(f.x * .5, f.y)).rgb * facing;
-        vec3 B = texture2D(uMakeup, vec2(.5 + f.x * .5, f.y)).rgb * facing;
-        float side = abs(f.x - .474);
-
-        // Skin, blended down from the forehead
-        float s = stroke(uSkin, clamp((.62 - vP.y) / 1.9, 0., 1.));
-        col = mix(col, mix(cSkinDeep, cSkin, smoothstep(.1, .8, ao)) * (.96 + n2 * .06), s);
-        gRough = mix(gRough, .46, s);
-        float glow = B.g * s;
-        col = mix(col, cGlow, glow * .34); gRough = mix(gRough, .24, glow);
-
-        // Eyes, worked from the inner corner out
-        float brow = B.b * stroke(uBrow, side * 2.6);
-        col = mix(col, cBrow, brow * (.62 + .2 * noise(vec3(f * vec2(260., 60.), 1.))));
-        float sh = A.g * stroke(uShadow, clamp((side - .06) * 3.4, 0., 1.));
-        // Shimmer on the round of the lid, the deep shade in the crease and outer corner
-        float ball = 1. - smoothstep(.35, 1.15, length((vec2(abs(f.x - .4615) - .164, f.y - .508)) / vec2(.088, .04)));
-        col = mix(col, mix(cShadow, cShimmer, ball), sh * .88);
-        gRough = mix(gRough, .3, sh * ball); gMetal = sh * ball * .12;
-        float ink = B.r * stroke(uLiner, clamp((side - .06) * 3.1, 0., 1.));
-        col = mix(col, cInk, ink * .95); gRough = mix(gRough, .35, ink); gMetal *= 1. - ink;
-
-        // Cheeks fade up; lips go on left to right
-        col = mix(col, cBlush, A.b * uBlush * .42);
-        float lip = smoothstep(.08, .42, A.r) * stroke(uLips, clamp((f.x - .34) * 3.8, 0., 1.));
-        col = mix(col, cLips * mix(.4, 1., smoothstep(.4, .95, A.r)), lip * .95); gRough = mix(gRough, .32, lip);
-
-        // Hair darkens from the crown down
-        float h = stroke(uHair, clamp((1.05 - vP.y) / 2.9, 0., 1.));
-        vec3 hair = mix(stone, cHair * (.7 + .8 * n2), h);
-
-        // Gold leaf spreads from the centre of the tiara
-        float g = stroke(uGold, clamp(length(vec2(vP.x, vP.y - .6)) / 1.1, 0., 1.));
-        vec3 gold = mix(stone, cGold * (.86 + .28 * n2), g);
-
-        // Red silk pours from the head to the shoulders
-        float r = stroke(uCloth, clamp((.75 - vP.y) / 2.7 + (n1 - .5) * .08, 0., 1.));
-        vec3 cloth = mix(stone, cCloth, r);
-
-        col = col * isSkin + hair * isHair + gold * isGold + cloth * isCloth;
-        gRough = gRough * isSkin + mix(stoneRough, .38, h) * isHair + mix(stoneRough, .24 + .1 * n2, g) * isGold + mix(stoneRough, .52, r) * isCloth;
-        gMetal = gMetal * isSkin + g * isGold;
-        gEdge = 4. * (g * (1. - g) * isGold + r * (1. - r) * isCloth * .5); // the wet edge of each stroke
-
-        diffuseColor.rgb = col;
-        // Let the cut edge of the bust melt into the page
-        diffuseColor.a = smoothstep(-2.28, -1.55, vP.y);`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gRough;')
-      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gMetal;')
-      .replace('#include <aomap_fragment>', `
-        float occl = mix(1., ao, mix(.92, .6 - .55 * sh * ball, s * isSkin)); // shimmer keeps its light in the socket
-        reflectedLight.indirectDiffuse *= occl;
-        reflectedLight.indirectSpecular *= clamp(pow(dot(normal, normalize(vViewPosition)) + occl, .6) - 1. + occl, 0., 1.);
-        reflectedLight.directDiffuse *= mix(1., occl, mix(.45, .2, s * isSkin));
-        // Light that has travelled through skin or marble comes back warmer at the edge
-        float fres = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.);
-        reflectedLight.indirectDiffuse += diffuseColor.rgb * fres * vec3(.30, .16, .13) * occl;`)
-      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += cGlow * gEdge * .35;');
-  };
-  mat.transparent = true;
-  return mat;
-}
-
-/* Gajra: one jasmine bud, instanced around the bun, opening one after another. */
-function jasmine(data) {
-  const n = data.length / 6;
-  const pts = [[0, 0], [0.013, 0.004], [0.012, 0.04], [0.026, 0.066], [0.031, 0.088], [0.024, 0.115], [0.008, 0.137], [0, 0.14]].map(([x, y]) => new THREE.Vector2(x, y));
-  const geo = new THREE.LatheGeometry(pts, 7).rotateX(Math.PI / 2);
-  const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.55, emissive: '#2e2a24' }), n);
-  mesh.frustumCulled = false;
-  const grow = { value: 0 };
-  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), z = new THREE.Vector3(0, 0, 1), sc = new THREE.Vector3();
-  const buds = Array.from({ length: n }, (_, i) => {
-    const v = data.slice(i * 6, i * 6 + 6).map((k) => k / 1000);
-    const j = (k) => (Math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1; // steady jitter per bud
-    return { p: new THREE.Vector3(v[0], v[1], v[2]), d: new THREE.Vector3(v[3] + j(1) * 0.35, v[4] + j(2) * 0.35, v[5] + j(3) * 0.2).normalize(), s: 1.1 + Math.abs(j(4)) * 0.45 };
-  });
-  let drawn = -1;
-  return {
-    mesh, grow,
-    update() {
-      if (grow.value === drawn) return;
-      drawn = grow.value;
-      mesh.visible = drawn > 0;
-      buds.forEach((b, i) => {
-        const t = Math.min(1, Math.max(0, (drawn * 1.25 - i / n) * 5));
-        const s = b.s * t * (1 + 0.35 * Math.sin(t * Math.PI)); // small overshoot as each opens
-        q.setFromUnitVectors(z, b.d);
-        m.compose(b.p, q, sc.setScalar(Math.max(s, 0.0001)));
-        mesh.setMatrixAt(i, m);
-      });
-      mesh.instanceMatrix.needsUpdate = true;
-    },
-  };
 }
