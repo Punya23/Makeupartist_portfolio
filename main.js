@@ -59,14 +59,17 @@ $$('.reels video').forEach((v) => {
   v.addEventListener('click', () => (v.paused ? play(v) : v.pause()));
 });
 
-/* The booking bar shows once the opening photo is gone, until the form is on screen. */
-const inView = { hero: true, contact: false };
-const bookWatch = new IntersectionObserver((entries) => {
-  entries.forEach((e) => { inView[e.target.id] = e.isIntersecting; });
+/* The header is bare over the opening and gets a solid strip after it. The booking
+   bar shows once the opening is gone, until the form is on screen. */
+const inView = { top: true, hero: true, contact: false };
+const watch = (key, selector, rootMargin) => new IntersectionObserver((entries) => {
+  inView[key] = entries.at(-1).isIntersecting;
+  $('.bar').classList.toggle('is-solid', !inView.top);
   $('#book').classList.toggle('is-up', !inView.hero && !inView.contact);
-});
-bookWatch.observe($('#hero'));
-bookWatch.observe($('#contact'));
+}, { rootMargin }).observe($(selector));
+watch('top', '#hero', '-92% 0px 0px');
+watch('hero', '#hero', '0px');
+watch('contact', '#contact', '0px');
 
 /* Enquiry: compose the WhatsApp message, then let the form submit itself. */
 const today = new Date();
