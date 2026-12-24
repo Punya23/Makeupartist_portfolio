@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#f6cfd0" />
+  <meta name="theme-color" content="#f8f6f3" />
   <title>Dhruvi Surana, bridal makeup and hair artist in Pune</title>
   <meta name="description" content="Bridal, festive and party makeup and hair by Dhruvi Surana, based in Pune and available for destination weddings. Check your date on WhatsApp." />
   <meta property="og:title" content="Dhruvi Surana, bridal makeup and hair" />
@@ -15,20 +15,17 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <!-- A bindi -->
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f6cfd0'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23b30a28'/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f8f6f3'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%235e1f2b'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600&family=Fraunces:ital,opsz,wght,SOFT,WONK@1,144,800,100,1&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Jost:wght@300;400;500&display=swap" />
   <link rel="stylesheet" href="style.css" />
-  <!-- Lay the page out for the live look from the first paint; js/stage.js takes this back if 3D cannot run -->
-  <script>matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.add('is-live')</script>
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js" />
-  <link rel="preload" href="assets/3d/dhruvi.glb" as="fetch" crossorigin media="(prefers-reduced-motion: no-preference)" />
+  <link rel="preload" href="assets/web/bride-orange-dupatta-1000.webp" as="image" />
 </head>
 <body id="top">
   <a class="skip" href="#work">Skip to the work</a>
 
-  <header class="bar is-over">
+  <header class="bar">
     <a class="bar-name" href="#top">Dhruvi Surana</a>
     <button class="bar-menu" id="menu-open" type="button" aria-haspopup="dialog">Menu</button>
     <nav class="bar-links" aria-label="Main">
@@ -50,43 +47,54 @@
   </dialog>
 
   <main>
-    <section class="look" id="look" aria-label="A shade for every outfit">
-      <div class="look-stage">
-        <h1>Dhruvi Surana</h1>
-        <canvas id="look-canvas" aria-hidden="true"></canvas>
-        <div class="hero-foot">
-          <p>Bridal makeup and hair, Pune</p>
-          <a class="btn" href="https://wa.me/919730143329?text=Hi%20Dhruvi%2C%20I%27d%20like%20to%20check%20a%20date%20with%20you." target="_blank" rel="noopener">Check your date</a>
-          <span class="nudge">Scroll. The shade changes with the outfit.</span>
-        </div>
-        <ol>
-          <li class="step" style="--page: #ffc98f; --gloss: #e0400a" data-bust>
-            <img src="assets/web/look-marigold.webp" width="1046" height="1200" alt="Bride in an orange dupatta and maang tikka, hands folded" loading="lazy" />
-            <h2>Marigold</h2>
-            <p>Orange dupatta, gold tikka, fresh mehndi. A rose lip, and skin that still looks like skin.</p>
-          </li>
-          <li class="step" style="--page: #ffb8d2; --gloss: #f0107e">
-            <img src="assets/web/look-rani.webp" width="583" height="1043" alt="Bride in a rani pink lehenga, looking down" loading="lazy" />
-            <h2>Rani pink</h2>
-            <p>The dupatta is loud enough. Copper-pink lids, a soft pink lip, hair left down.</p>
-          </li>
-          <li class="step" style="--page: #ffe28a; --gloss: #eb9a00">
-            <img src="assets/web/look-haldi.webp" width="421" height="1008" alt="Bride in yellow with flower jewellery at her haldi" loading="lazy" />
-            <h2>Haldi</h2>
-            <p>Flowers for jewellery, so the face stays light. Gold lids and a pink lip.</p>
-          </li>
-          <li class="step" style="--page: #dccbf2; --gloss: #7a3fb0" data-bust>
-            <img src="assets/web/look-lilac.webp" width="917" height="1200" alt="Woman in a lilac saree with a pearl choker, hair pinned up" loading="lazy" />
-            <h2>Lilac</h2>
-            <p>A quiet colour, so the lip does more. Rosewood, with lined eyes and the hair up.</p>
-            <a class="btn" href="#work">See the work</a>
-          </li>
-        </ol>
+    <section class="hero" id="hero">
+      <img src="assets/web/bride-orange-dupatta-1000.webp" width="1000" height="1213" alt="Bride in an orange dupatta and maang tikka, hands folded" fetchpriority="high" />
+      <div>
+        <h1>Bridal makeup and hair</h1>
+        <p>A studio in Pune, travelling for destination weddings.</p>
+        <a class="btn" href="https://wa.me/919730143329?text=Hi%20Dhruvi%2C%20I%27d%20like%20to%20check%20a%20date%20with%20you." target="_blank" rel="noopener">Check your date</a>
       </div>
     </section>
 
+    <section aria-label="Looks">
+      <ol class="looks">
+        <li class="look">
+          <img src="assets/web/gold-lehenga-1000.webp" width="960" height="1165" alt="Gold lehenga with mehndi on both hands, looking down" loading="lazy" decoding="async" />
+          <div>
+            <h2>Sangeet and mehndi</h2>
+            <p>Soft eyes, a rose lip and loose waves that can take a night of dancing.</p>
+            <a class="link" href="https://wa.me/919730143329?text=Hi%20Dhruvi%2C%20I%27d%20like%20to%20ask%20about%20sangeet%20makeup." target="_blank" rel="noopener">Enquire</a>
+          </div>
+        </li>
+        <li class="look">
+          <img src="assets/web/pink-lehenga-garden-1000.webp" width="853" height="1280" alt="Pink lehenga in a garden, looking down" loading="lazy" decoding="async" />
+          <div>
+            <h2>Engagement</h2>
+            <p>Warm lids, a soft pink lip, hair left long.</p>
+            <a class="link" href="https://wa.me/919730143329?text=Hi%20Dhruvi%2C%20I%27d%20like%20to%20ask%20about%20engagement%20makeup." target="_blank" rel="noopener">Enquire</a>
+          </div>
+        </li>
+        <li class="look">
+          <img src="assets/web/cream-gown-choker-1000.webp" width="853" height="1280" alt="Off-shoulder cream outfit with a pearl choker" loading="lazy" decoding="async" />
+          <div>
+            <h2>Reception and evening</h2>
+            <p>An even, skin-first base, deeper eyes, hair worn straight.</p>
+            <a class="link" href="https://wa.me/919730143329?text=Hi%20Dhruvi%2C%20I%27d%20like%20to%20ask%20about%20reception%20makeup." target="_blank" rel="noopener">Enquire</a>
+          </div>
+        </li>
+        <li class="look">
+          <img src="assets/web/lilac-saree-1000.webp" width="1000" height="1500" alt="Lilac saree with a pearl choker, hair pinned up" loading="lazy" decoding="async" />
+          <div>
+            <h2>Family and guests</h2>
+            <p>Polished and comfortable, for mothers, sisters and friends.</p>
+            <a class="link" href="https://wa.me/919730143329?text=Hi%20Dhruvi%2C%20I%27d%20like%20to%20ask%20about%20a%20group%20booking." target="_blank" rel="noopener">Enquire</a>
+          </div>
+        </li>
+      </ol>
+    </section>
+
     <section class="work" id="work">
-      <h2>Real brides, real&nbsp;weddings</h2>
+      <h2>The work</h2>
       <div class="filters" role="group" aria-label="Filter photos">
         <button type="button" data-filter="all" aria-pressed="true">All</button>
         <button type="button" data-filter="bridal" aria-pressed="false">Bridal</button>
@@ -94,7 +102,7 @@
         <button type="button" data-filter="hair" aria-pressed="false">Hair</button>
       </div>
       <div class="gallery" id="gallery">
-      <button class="shot shot--wide" data-cat="bridal" type="button">
+      <button class="shot" data-cat="bridal" type="button">
         <img src="assets/web/bride-orange-dupatta-480.webp" srcset="assets/web/bride-orange-dupatta-480.webp 480w, assets/web/bride-orange-dupatta-1000.webp 1000w" sizes="(min-width: 900px) 40vw, 94vw" width="1000" height="1213" alt="Bride in an orange dupatta with maang tikka, hands folded" loading="lazy" decoding="async" />
       </button>
       <button class="shot" data-cat="bridal" type="button">
@@ -109,7 +117,7 @@
       <button class="shot" data-cat="bridal" type="button">
         <img src="assets/web/bride-mehndi-hands-480.webp" srcset="assets/web/bride-mehndi-hands-480.webp 480w, assets/web/bride-mehndi-hands-1000.webp 1000w" sizes="(min-width: 900px) 22vw, 46vw" width="1000" height="1213" alt="Bride fixing her earring, mehndi up to the elbows" loading="lazy" decoding="async" />
       </button>
-      <button class="shot shot--wide" data-cat="hair" type="button">
+      <button class="shot" data-cat="hair" type="button">
         <img src="assets/web/updo-roses-pearls-480.webp" srcset="assets/web/updo-roses-pearls-480.webp 480w, assets/web/updo-roses-pearls-1000.webp 960w" sizes="(min-width: 900px) 40vw, 94vw" width="960" height="1280" alt="Low bun with red roses, baby's breath and pearl strings" loading="lazy" decoding="async" />
       </button>
       <button class="shot" data-cat="bridal" type="button">
@@ -124,7 +132,7 @@
       <button class="shot" data-cat="festive" type="button">
         <img src="assets/web/gold-lehenga-480.webp" srcset="assets/web/gold-lehenga-480.webp 480w, assets/web/gold-lehenga-1000.webp 960w" sizes="(min-width: 900px) 22vw, 46vw" width="960" height="1165" alt="Gold lehenga with a soft matte face" loading="lazy" decoding="async" />
       </button>
-      <button class="shot shot--wide" data-cat="bridal" type="button">
+      <button class="shot" data-cat="bridal" type="button">
         <img src="assets/web/bride-maroon-lawn-480.webp" srcset="assets/web/bride-maroon-lawn-480.webp 480w, assets/web/bride-maroon-lawn-1000.webp 1000w" sizes="(min-width: 900px) 40vw, 94vw" width="1000" height="1333" alt="Bride in a maroon lehenga on a wedding lawn" loading="lazy" decoding="async" />
       </button>
       <button class="shot" data-cat="hair" type="button">
@@ -139,7 +147,7 @@
       <button class="shot" data-cat="bridal" type="button">
         <img src="assets/web/haldi-yellow-480.webp" srcset="assets/web/haldi-yellow-480.webp 480w, assets/web/haldi-yellow-1000.webp 768w" sizes="(min-width: 900px) 22vw, 46vw" width="768" height="1024" alt="Yellow haldi outfit with floral jewellery" loading="lazy" decoding="async" />
       </button>
-      <button class="shot shot--wide" data-cat="festive" type="button">
+      <button class="shot" data-cat="festive" type="button">
         <img src="assets/web/sangeet-yellow-480.webp" srcset="assets/web/sangeet-yellow-480.webp 480w, assets/web/sangeet-yellow-1000.webp 1000w" sizes="(min-width: 900px) 40vw, 94vw" width="1000" height="1499" alt="Yellow lehenga on a sangeet stage" loading="lazy" decoding="async" />
       </button>
       <button class="shot" data-cat="festive" type="button">
@@ -182,7 +190,7 @@
     </section>
 
     <section class="services" id="services">
-      <h2>What you can book</h2>
+      <h2>Services</h2>
       <ul>
       <li>
         <h3>Bridal makeup</h3>
@@ -208,9 +216,8 @@
     </section>
 
     <section class="about" id="about">
-      <img src="assets/web/behind-the-scenes-1000.webp" width="1000" height="1333" alt="Behind the scenes: curls being set, makeup kit open on the table" loading="lazy" decoding="async" />
       <div>
-        <h2>About Dhruvi</h2>
+        <h2>The artist</h2>
         <p>Dhruvi has spent over 8 years doing bridal and festive makeup. Her looks start from traditional Indian bridal and borrow what works from newer techniques, so they hold up in person, on camera, and in the album years later.</p>
         <p>She listens first. Bring your outfit, your jewellery, screenshots, and the things you definitely don't want.</p>
         <ul>
@@ -234,7 +241,7 @@
 
     <section class="contact" id="contact">
       <h2>Tell me about your&nbsp;day</h2>
-      <p class="contact-lead">Fill this in and it opens as a WhatsApp message to Dhruvi, ready to send.</p>
+      <p class="contact-lead">Fill this in and it opens as a WhatsApp message, ready to send.</p>
       <form id="enquiry" action="https://wa.me/919730143329" method="get" target="_blank">
         <input type="hidden" name="text" value="Hi Dhruvi, I'd like to check a date with you." />
         <label>Your name<input id="f-name" type="text" autocomplete="name" required /></label>
@@ -274,14 +281,6 @@
     <button class="viewer-close" type="button" data-close>Close</button>
   </dialog>
 
-  <script type="importmap">
-  { "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
-  } }
-  </script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
   <script type="module" src="main.js"></script>
-  <script type="module" src="js/stage.js" onerror="document.documentElement.classList.remove('is-live')"></script>
 </body>
 </html>
