@@ -2,819 +2,275 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0d0c0b" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Dhruvi Surana — Makeup &amp; Hair Artist</title>
-  <meta name="description" content="Dhruvi Surana is a professional makeup and hair artist specializing in bridal, editorial, and festive looks. Based in Pune, India." />
-  <meta property="og:title" content="Dhruvi Surana — Makeup &amp; Hair Artist" />
-  <meta property="og:description" content="Luxury bridal &amp; editorial makeup and hair artistry by Dhruvi Surana." />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#4a0516" />
+  <title>Dhruvi Surana, bridal makeup and hair artist in Pune</title>
+  <meta name="description" content="Bridal, festive and party makeup and hair by Dhruvi Surana, based in Pune and available for destination weddings. Check your date on WhatsApp." />
+  <meta property="og:title" content="Dhruvi Surana, bridal makeup and hair" />
+  <meta property="og:description" content="Bridal, festive and party makeup and hair. Based in Pune, travels for weddings." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://dhruvi-website.vercel.app/" />
+  <meta property="og:image" content="https://dhruvi-website.vercel.app/assets/web/share.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <!-- A bindi on alta -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234a0516'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23e0294a'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600&family=Rozha+One&display=swap" />
   <link rel="stylesheet" href="style.css" />
+  <!-- Lay the page out for the live look from the first paint; js/stage.js takes this back if 3D cannot run -->
+  <script>matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.add('is-live')</script>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js" />
+  <link rel="preload" href="assets/3d/bride.glb" as="fetch" crossorigin />
 </head>
-<body>
+<body id="top">
+  <a class="skip" href="#work">Skip to the work</a>
 
-  <!-- PRELOADER -->
-  <div id="preloader" class="preloader" role="status" aria-label="Loading Dhruvi Surana portfolio">
-    <div class="preloader-inner">
-      <svg class="preloader-ring" viewBox="0 0 120 120" width="120" height="120" aria-hidden="true">
-        <circle class="preloader-ring-track" cx="60" cy="60" r="54" />
-        <circle class="preloader-ring-fill" id="preloader-ring-fill" cx="60" cy="60" r="54" />
-      </svg>
-      <span class="preloader-letter">D</span>
-      <span class="preloader-percent" id="preloader-percent" aria-hidden="true">0%</span>
-    </div>
-    <p class="preloader-tagline">Where artistry meets elegance</p>
-  </div>
-  <noscript><style>#preloader{display:none!important}html.is-loading{overflow:visible!important;height:auto!important}</style></noscript>
-  <script>
-    // Safety net: if js/motion.js never runs at all (blocked, 404, no ES
-    // module support) the preloader/scroll-lock would otherwise never
-    // clear, since motion.js is the only thing that removes them.
-    setTimeout(function () {
-      document.documentElement.classList.remove('is-loading');
-      var p = document.getElementById('preloader');
-      if (p) p.style.display = 'none';
-    }, 6000);
-  </script>
+  <header class="bar on-dark">
+    <a class="bar-name" href="#top">Dhruvi Surana</a>
+    <button class="bar-menu" id="menu-open" type="button" aria-haspopup="dialog">Menu</button>
+    <nav class="bar-links" aria-label="Main">
+      <a href="#work">Work</a>
+      <a href="#services">Services</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
 
-  <!-- SCROLL PROGRESS -->
-  <div class="scroll-progress" aria-hidden="true"><div class="scroll-progress-bar" id="scroll-progress-bar"></div></div>
+  <dialog class="menu" id="menu" aria-label="Menu">
+    <button class="menu-close" type="button" data-close>Close</button>
+    <nav aria-label="Menu">
+      <a href="#work">Work</a>
+      <a href="#services">Services</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </dialog>
 
-  <!-- GRAIN -->
-  <div class="grain-overlay" aria-hidden="true"></div>
-
-  <!-- CURSOR -->
-  <div id="cursor" class="cursor" aria-hidden="true"></div>
-  <div id="cursor-follower" class="cursor-follower" aria-hidden="true"><span class="cursor-label" id="cursor-label"></span></div>
-
-  <!-- NAV -->
-  <nav id="nav" class="nav">
-    <a href="#hero" class="nav-logo">
-      <span class="logo-d">D</span>hruvi Surana
-    </a>
-    <ul class="nav-links">
-      <li><a href="#portfolio" class="nav-link">Work</a></li>
-      <li><a href="#services" class="nav-link">Services</a></li>
-      <li><a href="#about" class="nav-link">About</a></li>
-      <li><a href="#contact" class="nav-link">Contact</a></li>
-    </ul>
-    <a href="#contact" class="nav-cta magnetic" id="nav-cta">Book Now</a>
-    <button class="hamburger" id="hamburger" aria-label="Menu">
-      <span></span><span></span><span></span>
-    </button>
-  </nav>
-
-  <!-- MOBILE MENU -->
-  <div class="mobile-menu" id="mobile-menu">
-    <ul>
-      <li><a href="#portfolio" class="mm-link">Work</a></li>
-      <li><a href="#services" class="mm-link">Services</a></li>
-      <li><a href="#about" class="mm-link">About</a></li>
-      <li><a href="#contact" class="mm-link">Contact</a></li>
-    </ul>
-  </div>
-
-  <!-- HERO -->
-  <section id="hero" class="hero">
-    <div class="hero-bg-grid"></div>
-    <canvas id="hero-canvas" class="hero-canvas" aria-hidden="true"></canvas>
-
-    <div class="hero-media-col">
-      <div class="hero-img-wrap hero-img-top" data-parallax="0.12">
-        <img src="assets/Makeup and hair by Dhruvi Surana/IMG-20260617-WA0027.webp" alt="Bridal updo with roses and pearls by Dhruvi Surana" class="hero-img" loading="eager" />
+  <main>
+    <section class="look" id="look" aria-label="How a bridal look comes together">
+      <div class="look-stage">
+        <div class="hero">
+          <h1><span>Dhruvi</span> <span>Surana</span></h1>
+        </div>
+        <img class="look-still" src="assets/web/look-still.webp" width="786" height="757" alt="Marble bust in finished bridal makeup, gold tiara and red dupatta" loading="lazy" />
+        <canvas id="look-canvas" aria-hidden="true"></canvas>
+        <div class="hero hero-foot">
+          <p>Bridal makeup and hair, Pune</p>
+          <a class="btn" href="https://wa.me/919730143329?text=Hi%20Dhruvi%2C%20I%27d%20like%20to%20check%20a%20date%20with%20you." target="_blank" rel="noopener">Check your date</a>
+          <span class="nudge">Scroll to see a look come together</span>
+        </div>
+        <ol class="steps">
+        <li class="step"><h2>Skin first</h2><p>Prep, a proper colour match, then thin layers. You should still see skin.</p></li>
+        <li class="step"><h2>Then the eyes</h2><p>Brows brushed up, warm shadow on the lid, kajal pulled out to a clean wing.</p></li>
+        <li class="step"><h2>Cheeks and lips</h2><p>Blush lifted towards the temple. A red chosen next to your lehenga, not from a chart.</p></li>
+        <li class="step"><h2>Hair up, gajra in</h2><p>A low bun, pinned to last the night, with jasmine wrapped all the way round.</p></li>
+        <li class="step"><h2>Jewellery and dupatta</h2><p>Set last and pinned so you can dance, hug people and forget about it.</p></li>
+        <li class="step step--done"><h2>Ready</h2><p>That was marble. Here are the real brides.</p><a class="btn" href="#work">See the work</a></li>
+        </ol>
       </div>
-      <div class="hero-img-wrap hero-img-mid" data-parallax="0.06">
-        <img src="assets/Makeup and hair by Dhruvi Surana/IMG-20260617-WA0069~2.webp" alt="Red bridal full look" class="hero-img" loading="eager" style="object-position: center 20%;" />
+    </section>
+
+    <section class="work" id="work">
+      <h2>Real brides, real&nbsp;weddings</h2>
+      <div class="filters" role="group" aria-label="Filter photos">
+        <button type="button" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-filter="bridal" aria-pressed="false">Bridal</button>
+        <button type="button" data-filter="festive" aria-pressed="false">Festive</button>
+        <button type="button" data-filter="hair" aria-pressed="false">Hair</button>
       </div>
-      <div class="hero-img-wrap hero-img-bot" data-parallax="0.18">
-        <img src="assets/Makeup and hair by Dhruvi Surana/IMG-20260617-WA0028.webp" alt="Half open bridal hairstyle with crystals" class="hero-img" loading="eager" />
+      <div class="gallery" id="gallery">
+      <button class="shot shot--wide" data-cat="bridal" type="button">
+        <img src="assets/web/bride-orange-dupatta-480.webp" srcset="assets/web/bride-orange-dupatta-480.webp 480w, assets/web/bride-orange-dupatta-1000.webp 1000w" sizes="(min-width: 900px) 40vw, 94vw" width="1000" height="1213" alt="Bride in an orange dupatta with maang tikka, hands folded" loading="lazy" decoding="async" />
+      </button>
+      <button class="shot" data-cat="bridal" type="button">
+        <img src="assets/web/bride-red-lehenga-480.webp" srcset="assets/web/bride-red-lehenga-480.webp 480w, assets/web/bride-red-lehenga-1000.webp 546w" sizes="(min-width: 900px) 22vw, 46vw" width="546" height="694" alt="Bride in a red lehenga with dupatta over her hair" loading="lazy" decoding="async" />
+      </button>
+      <button class="shot" data-cat="festive" type="button">
+        <img src="assets/web/cream-gown-choker-480.webp" srcset="assets/web/cream-gown-choker-480.webp 480w, assets/web/cream-gown-choker-1000.webp 853w" sizes="(min-width: 900px) 22vw, 46vw" width="853" height="1280" alt="Off-shoulder cream outfit with a pearl choker and bangles" loading="lazy" decoding="async" />
+      </button>
+      <button class="shot" data-cat="hair" type="button">
+        <img src="assets/web/orchid-hair-480.webp" srcset="assets/web/orchid-hair-480.webp 480w, assets/web/orchid-hair-1000.webp 1000w" sizes="(min-width: 900px) 22vw, 46vw" width="1000" height="1343" alt="Loose curls with purple orchids and baby's breath" loading="lazy" decoding="async" />
+      </button>
+      <button class="shot" data-cat="bridal" type="button">
+        <img src="assets/web/bride-mehndi-hands-480.webp" srcset="assets/web/bride-mehndi-hands-480.webp 480w, assets/web/bride-mehndi-hands-1000.webp 1000w" sizes="(min-width: 900px) 22vw, 46vw" width="1000" height="1213" alt="Bride fixing her earring, mehndi up to the elbows" loading="lazy" decoding="async" />
+      </button>
+      <button class="shot shot--wide" data-cat="hair" type="button">
+        <img src="assets/web/updo-roses-pearls-480.webp" srcset="assets/web/updo-roses-pearls-480.webp 480w, assets/web/updo-roses-pearls-1000.webp 960w" sizes="(min-width: 900px) 40vw, 94vw" width="960" height="1280" alt="Low bun with red roses, baby's breath and pearl strings" loading="lazy" decoding="async" />
+      </button>
+      <button class="shot" data-cat="bridal" type="button">
+        <img src="assets/web/pink-lehenga-garden-480.webp" srcset="assets/web/pink-lehenga-garden-480.webp 480w, assets/web/pink-lehenga-garden-1000.webp 853w" sizes="(min-width: 900px) 22vw, 46vw" width="853" height="1280" alt="Pink lehenga in a garden, soft eyes and open hair" loading="lazy" decoding="async" />
+      </button>
+      <button class="shot" data-cat="hair" type="button">
+        <img src="assets/web/half-up-gold-chain-480.webp" srcset="assets/web/half-up-gold-chain-480.webp 480w, assets/web/half-up-gold-chain-1000.webp 1000w" sizes="(min-width: 900px) 22vw, 46vw" width="1000" height="1333" alt="Half-up twist with a gold chain hairpiece" loading="lazy" decoding="async" />
+      </button>
+      <button class="shot" data-cat="bridal" type="button">
+        <img src="assets/web/lilac-saree-480.webp" srcset="assets/web/lilac-saree-480.webp 480w, assets/web/lilac-saree-1000.webp 1000w" sizes="(min-width: 900px) 22vw, 46vw" width="1000" height="1500" alt="Lilac saree with an updo and pearl necklace" loading="lazy" decoding="async" />
+      </button>
+      <button class="shot" data-cat="festive" type="button">
+        <img src="assets/web/gold-lehenga-480.webp" srcset="assets/web/gold-lehenga-480.webp 480w, assets/web/gold-lehenga-1000.webp 960w" sizes="(min-width: 900px) 22vw, 46vw" width="960" height="1165" alt="Gold lehenga with a soft matte face" loading="lazy" decoding="async" />
+      </button>
+      <button class="shot shot--wide" data-cat="bridal" type="button">
+        <img src="assets/web/bride-maroon-lawn-480.webp" srcset="assets/web/bride-maroon-lawn-480.webp 480w, assets/web/bride-maroon-lawn-1000.webp 1000w" sizes="(min-width: 900px) 40vw, 94vw" width="1000" height="1333" alt="Bride in a maroon lehenga on a wedding lawn" loading="lazy" decoding="async" />
+      </button>
+      <button class="shot" data-cat="hair" type="button">
+        <img src="assets/web/half-up-crystals-480.webp" srcset="assets/web/half-up-crystals-480.webp 480w, assets/web/half-up-crystals-1000.webp 960w" sizes="(min-width: 900px) 22vw, 46vw" width="960" height="1280" alt="Braided half-up style with crystals through the curls" loading="lazy" decoding="async" />
+      </button>
+      <button class="shot" data-cat="festive" type="button">
+        <img src="assets/web/pink-saree-tikka-480.webp" srcset="assets/web/pink-saree-tikka-480.webp 480w, assets/web/pink-saree-tikka-1000.webp 1000w" sizes="(min-width: 900px) 22vw, 46vw" width="1000" height="1213" alt="Pink saree with maang tikka and sunglasses at a ceremony" loading="lazy" decoding="async" />
+      </button>
+      <button class="shot" data-cat="hair" type="button">
+        <img src="assets/web/butterfly-curls-480.webp" srcset="assets/web/butterfly-curls-480.webp 480w, assets/web/butterfly-curls-1000.webp 1000w" sizes="(min-width: 900px) 22vw, 46vw" width="1000" height="1333" alt="Long curls with butterfly clips and small flowers" loading="lazy" decoding="async" />
+      </button>
+      <button class="shot" data-cat="bridal" type="button">
+        <img src="assets/web/haldi-yellow-480.webp" srcset="assets/web/haldi-yellow-480.webp 480w, assets/web/haldi-yellow-1000.webp 768w" sizes="(min-width: 900px) 22vw, 46vw" width="768" height="1024" alt="Yellow haldi outfit with floral jewellery" loading="lazy" decoding="async" />
+      </button>
+      <button class="shot shot--wide" data-cat="festive" type="button">
+        <img src="assets/web/sangeet-yellow-480.webp" srcset="assets/web/sangeet-yellow-480.webp 480w, assets/web/sangeet-yellow-1000.webp 1000w" sizes="(min-width: 900px) 40vw, 94vw" width="1000" height="1499" alt="Yellow lehenga on a sangeet stage" loading="lazy" decoding="async" />
+      </button>
+      <button class="shot" data-cat="festive" type="button">
+        <img src="assets/web/orange-festive-480.webp" srcset="assets/web/orange-festive-480.webp 480w, assets/web/orange-festive-1000.webp 1000w" sizes="(min-width: 900px) 22vw, 46vw" width="1000" height="1333" alt="Orange lehenga with loose side-swept curls" loading="lazy" decoding="async" />
+      </button>
+      <button class="shot" data-cat="hair" type="button">
+        <img src="assets/web/blue-gown-curls-480.webp" srcset="assets/web/blue-gown-curls-480.webp 480w, assets/web/blue-gown-curls-1000.webp 957w" sizes="(min-width: 900px) 22vw, 46vw" width="957" height="1280" alt="Waist-length curls with a tiara and blue gown" loading="lazy" decoding="async" />
+      </button>
+      <button class="shot" data-cat="festive" type="button">
+        <img src="assets/web/purple-saree-bun-480.webp" srcset="assets/web/purple-saree-bun-480.webp 480w, assets/web/purple-saree-bun-1000.webp 1000w" sizes="(min-width: 900px) 22vw, 46vw" width="1000" height="1333" alt="Purple saree with a curled bun" loading="lazy" decoding="async" />
+      </button>
+      <button class="shot" data-cat="festive" type="button">
+        <img src="assets/web/navy-party-480.webp" srcset="assets/web/navy-party-480.webp 480w, assets/web/navy-party-1000.webp 1000w" sizes="(min-width: 900px) 22vw, 46vw" width="1000" height="1500" alt="Navy party outfit with shoulder-length curls" loading="lazy" decoding="async" />
+      </button>
+      <button class="shot" data-cat="hair" type="button">
+        <img src="assets/web/yellow-gown-long-hair-480.webp" srcset="assets/web/yellow-gown-long-hair-480.webp 480w, assets/web/yellow-gown-long-hair-1000.webp 900w" sizes="(min-width: 900px) 22vw, 46vw" width="900" height="1600" alt="Long curls with butterfly pins and a yellow skirt" loading="lazy" decoding="async" />
+      </button>
+      <button class="shot" data-cat="hair" type="button">
+        <img src="assets/web/floral-pin-curls-480.webp" srcset="assets/web/floral-pin-curls-480.webp 480w, assets/web/floral-pin-curls-1000.webp 1000w" sizes="(min-width: 900px) 22vw, 46vw" width="1000" height="1333" alt="Half-up curls with a white floral pin and crystals" loading="lazy" decoding="async" />
+      </button>
       </div>
-      <div class="hero-swipe-hint" aria-hidden="true">swipe ›</div>
-    </div>
+    </section>
 
-    <div class="hero-content">
-      <div class="hero-eyebrow">
-        <span class="eyebrow-line"></span>
-        <span>Makeup &amp; Hair Artist</span>
+    <section class="reels" aria-labelledby="reels-title">
+      <h2 id="reels-title">On the day</h2>
+      <div class="rail rail--reels" tabindex="0" role="region" aria-label="Reels, scroll sideways">
+      <figure>
+        <video src="assets/web/reel-bridal.mp4" poster="assets/web/reel-bridal.webp" width="540" height="960" muted loop playsinline preload="none" aria-label="Bridal transformation"></video>
+        <figcaption>Bridal transformation</figcaption>
+      </figure>
+      <figure>
+        <video src="assets/web/reel-hair.mp4" poster="assets/web/reel-hair.webp" width="540" height="960" muted loop playsinline preload="none" aria-label="Hair styling"></video>
+        <figcaption>Hair styling</figcaption>
+      </figure>
+      <figure>
+        <video src="assets/web/reel-making-of.mp4" poster="assets/web/reel-making-of.webp" width="540" height="960" muted loop playsinline preload="none" aria-label="Making of a bride"></video>
+        <figcaption>Making of a bride</figcaption>
+      </figure>
       </div>
-      <h1 class="hero-title">
-        <span class="hero-name-line" data-reveal>Dhruvi</span>
-        <span class="hero-name-line italic" data-reveal>Surana</span>
-      </h1>
-      <p class="hero-tagline" data-reveal>Where artistry meets elegance.<br/>Every look, a masterpiece.</p>
-      <div class="hero-actions" data-reveal>
-        <a href="#portfolio" class="btn-primary magnetic" id="hero-cta-portfolio">View Portfolio</a>
-        <a href="#contact" class="btn-ghost magnetic" id="hero-cta-book">Book a Session</a>
+    </section>
+
+    <section class="services" id="services">
+      <h2>What you can book</h2>
+      <ul>
+      <li>
+        <h3>Bridal makeup</h3>
+        <p>Mehndi, haldi, wedding and reception. Full-day cover, with a trial before the day so nothing is a surprise.</p>
+        <a class="link" href="https://wa.me/919730143329?text=Hi%20Dhruvi%2C%20I%27d%20like%20to%20ask%20about%20bridal%20makeup." target="_blank" rel="noopener">Ask about bridal</a>
+      </li>
+      <li>
+        <h3>Hair styling</h3>
+        <p>Buns, braids, curls and blowouts, with extensions, flowers or hair jewellery if you want them.</p>
+        <a class="link" href="https://wa.me/919730143329?text=Hi%20Dhruvi%2C%20I%27d%20like%20to%20ask%20about%20hair%20styling." target="_blank" rel="noopener">Ask about hair</a>
+      </li>
+      <li>
+        <h3>Party and festive</h3>
+        <p>Cocktail, sangeet, festivals. Bolder eyes, glowing skin, and a finish that lasts till you get home.</p>
+        <a class="link" href="https://wa.me/919730143329?text=Hi%20Dhruvi%2C%20I%27d%20like%20to%20ask%20about%20party%20makeup." target="_blank" rel="noopener">Ask about party looks</a>
+      </li>
+      <li>
+        <h3>Family and bridesmaids</h3>
+        <p>Mothers, sisters, friends. Coordinated looks that still feel like each person.</p>
+        <a class="link" href="https://wa.me/919730143329?text=Hi%20Dhruvi%2C%20I%27d%20like%20to%20ask%20about%20a%20group%20booking." target="_blank" rel="noopener">Ask about groups</a>
+      </li>
+      </ul>
+    </section>
+
+    <section class="about" id="about">
+      <img src="assets/web/behind-the-scenes-1000.webp" width="1000" height="1333" alt="Behind the scenes: curls being set, makeup kit open on the table" loading="lazy" decoding="async" />
+      <div>
+        <h2>About Dhruvi</h2>
+        <p>Dhruvi has spent over 8 years doing bridal and festive makeup. Her looks start from traditional Indian bridal and borrow what works from newer techniques, so they hold up in person, on camera, and in the album years later.</p>
+        <p>She listens first. Bring your outfit, your jewellery, screenshots, and the things you definitely don't want.</p>
+        <ul>
+          <li>Trained in advanced airbrush techniques</li>
+          <li>Premium, skin-safe products only</li>
+          <li>Travels for destination weddings</li>
+        </ul>
       </div>
-      <div class="hero-stats">
-        <div class="stat">
-          <div class="stat-num-row"><span class="stat-num" data-count="50">0</span><span class="stat-suffix">+</span></div>
-          <span class="stat-label">Brides</span>
-        </div>
-        <div class="stat-divider"></div>
-        <div class="stat">
-          <div class="stat-num-row"><span class="stat-num" data-count="7">0</span><span class="stat-suffix">+</span></div>
-          <span class="stat-label">Years</span>
-        </div>
-        <div class="stat-divider"></div>
-        <div class="stat">
-          <div class="stat-num-row"><span class="stat-num" data-count="80">0</span><span class="stat-suffix">+</span></div>
-          <span class="stat-label">Happy Clients</span>
-        </div>
-      </div>
-    </div>
+    </section>
 
-    <div class="hero-scroll-indicator">
-      <span>Scroll</span>
-      <div class="scroll-line"></div>
-    </div>
-  </section>
+    <section class="words" aria-labelledby="words-title">
+      <h2 id="words-title">What brides say</h2>
+      <ul class="rail rail--words" tabindex="0" aria-label="Reviews, scroll sideways">
+      <li><blockquote><p>Dhruvi made me feel like an absolute queen on my wedding day. Her attention to detail is unparalleled — she listened to every tiny thing I wanted and delivered a look beyond my dreams.</p><footer>Priya Shah, Ahmedabad</footer></blockquote></li>
+      <li><blockquote><p>I was so nervous about my reception look. Dhruvi calmed me down and created the most stunning makeup I've ever seen on myself. Everyone couldn't stop complimenting me!</p><footer>Neha Mehta, Surat</footer></blockquote></li>
+      <li><blockquote><p>The hair styling was absolutely gorgeous. My braided updo stayed perfect from morning to midnight. Dhruvi is not just an artist, she's a magician with hair.</p><footer>Riya Patel, Vadodara</footer></blockquote></li>
+      <li><blockquote><p>Booked Dhruvi for my entire bridal squad — 7 people! She managed everyone beautifully and we all looked absolutely cohesive and stunning. Would recommend to every bride.</p><footer>Sonal Joshi, Rajkot</footer></blockquote></li>
+      <li><blockquote><p>My engagement look was straight out of a magazine. Dhruvi understood exactly what I wanted without me even having the right words. Pure talent and professionalism.</p><footer>Kavya Desai, Mumbai</footer></blockquote></li>
+      </ul>
+    </section>
 
-  <!-- MARQUEE TICKER -->
-  <div class="ticker-wrap" aria-hidden="true">
-    <div class="ticker-track">
-      <span>Bridal Makeup</span><span class="dot">✦</span>
-      <span>Hair Styling</span><span class="dot">✦</span>
-      <span>Party Looks</span><span class="dot">✦</span>
-      <span>Mehndi &amp; Haldi</span><span class="dot">✦</span>
-      <span>Reception Glam</span><span class="dot">✦</span>
-      <span>Engagement Looks</span><span class="dot">✦</span>
-      <span>Bridal Makeup</span><span class="dot">✦</span>
-      <span>Hair Styling</span><span class="dot">✦</span>
-      <span>Party Looks</span><span class="dot">✦</span>
-      <span>Mehndi &amp; Haldi</span><span class="dot">✦</span>
-      <span>Reception Glam</span><span class="dot">✦</span>
-      <span>Engagement Looks</span><span class="dot">✦</span>
-    </div>
-  </div>
-
-  <!-- PORTFOLIO -->
-  <section id="portfolio" class="portfolio">
-    <div class="section-header">
-      <p class="section-label">Portfolio</p>
-      <h2 class="section-title">The Art of <em>Transformation</em></h2>
-      <p class="section-sub">A curated collection of bridal, festive, and hair styling looks</p>
-    </div>
-
-    <!-- Filter tabs -->
-    <div class="filter-tabs" id="filter-tabs">
-      <button class="filter-btn active" data-filter="all" id="filter-all">All</button>
-      <button class="filter-btn" data-filter="bridal" id="filter-bridal">Bridal</button>
-      <button class="filter-btn" data-filter="festive" id="filter-festive">Festive</button>
-      <button class="filter-btn" data-filter="hair" id="filter-hair">Hair</button>
-      <button class="filter-btn" data-filter="bts" id="filter-bts">BTS</button>
-    </div>
-
-    <!-- Puzzle gallery — audited against actual assets folder -->
-    <div class="gallery-puzzle" id="gallery-grid">
-
-      <!-- ROW 1: tall | square | square -->
-      <div class="gallery-item gi-tall" data-cat="bridal" data-cursor-label="View" data-index="0">
-        <div class="gallery-img-wrap">
-          <img src="assets/Makeup and hair by Dhruvi Surana/IMG-20260617-WA0069~2.webp"
-               alt="Red bridal lehenga full look"
-               style="object-position: center 15%;"
-               loading="lazy" />
-          <div class="gallery-overlay">
-            <span class="gallery-cat">Bridal</span>
-            <span class="gallery-zoom">+</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="gallery-item gi-sq" data-cat="hair" data-cursor-label="View" data-index="1">
-        <div class="gallery-img-wrap">
-          <img src="assets/Makeup and hair by Dhruvi Surana/IMG-20260617-WA0027.webp"
-               alt="Bridal updo with red roses and pearl chains"
-               style="object-position: center 20%;"
-               loading="lazy" />
-          <div class="gallery-overlay">
-            <span class="gallery-cat">Bridal Hair</span>
-            <span class="gallery-zoom">+</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="gallery-item gi-sq" data-cat="festive" data-cursor-label="View" data-index="2">
-        <div class="gallery-img-wrap">
-          <img src="assets/Makeup and hair by Dhruvi Surana/IMG_20251122_102337260.webp"
-               alt="Orange festive bridal look"
-               style="object-position: center 25%;"
-               loading="lazy" />
-          <div class="gallery-overlay">
-            <span class="gallery-cat">Festive</span>
-            <span class="gallery-zoom">+</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- ROW 2: wide | square -->
-      <div class="gallery-item gi-wide" data-cat="hair" data-cursor-label="View" data-index="3">
-        <div class="gallery-img-wrap">
-          <img src="assets/Makeup and hair by Dhruvi Surana/IMG-20260617-WA0065.webp"
-               alt="Blue gown with tiara and cascading curls"
-               style="object-position: center 30%;"
-               loading="lazy" />
-          <div class="gallery-overlay">
-            <span class="gallery-cat">Hair Styling</span>
-            <span class="gallery-zoom">+</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="gallery-item gi-sq" data-cat="bridal" data-cursor-label="View" data-index="4">
-        <div class="gallery-img-wrap">
-          <img src="assets/Makeup and hair by Dhruvi Surana/IMG_20251123_111700005.webp"
-               alt="Bridal in maroon lehenga outdoor"
-               style="object-position: center 20%;"
-               loading="lazy" />
-          <div class="gallery-overlay">
-            <span class="gallery-cat">Bridal</span>
-            <span class="gallery-zoom">+</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- ROW 3: square | square | tall -->
-      <div class="gallery-item gi-sq" data-cat="hair" data-cursor-label="View" data-index="5">
-        <div class="gallery-img-wrap">
-          <img src="assets/Makeup and hair by Dhruvi Surana/IMG_20251123_100703780.webp"
-               alt="Half-up butterfly hair with florals"
-               style="object-position: center 15%;"
-               loading="lazy" />
-          <div class="gallery-overlay">
-            <span class="gallery-cat">Bridal Hair</span>
-            <span class="gallery-zoom">+</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="gallery-item gi-sq" data-cat="festive" data-cursor-label="View" data-index="6">
-        <div class="gallery-img-wrap">
-          <img src="assets/Makeup and hair by Dhruvi Surana/IMG-20260617-WA0079.webp"
-               alt="Festive bridal look with maang tikka"
-               style="object-position: center 20%;"
-               loading="lazy" />
-          <div class="gallery-overlay">
-            <span class="gallery-cat">Festive</span>
-            <span class="gallery-zoom">+</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="gallery-item gi-tall" data-cat="hair" data-cursor-label="View" data-index="7">
-        <div class="gallery-img-wrap">
-          <img src="assets/Makeup and hair by Dhruvi Surana/IMG-20260617-WA0067.webp"
-               alt="Butterfly clips in flowing dark hair"
-               style="object-position: center 20%;"
-               loading="lazy" />
-          <div class="gallery-overlay">
-            <span class="gallery-cat">Hair Styling</span>
-            <span class="gallery-zoom">+</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- ROW 4: sq | wide -->
-      <div class="gallery-item gi-sq" data-cat="bridal" data-cursor-label="View" data-index="8">
-        <div class="gallery-img-wrap">
-          <img src="assets/Makeup and hair by Dhruvi Surana/IMG-20260617-WA0082.webp"
-               alt="Bridal orange saree with maang tikka close-up"
-               style="object-position: center 20%;"
-               loading="lazy" />
-          <div class="gallery-overlay">
-            <span class="gallery-cat">Bridal</span>
-            <span class="gallery-zoom">+</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="gallery-item gi-wide" data-cat="hair" data-cursor-label="View" data-index="9">
-        <div class="gallery-img-wrap">
-          <img src="assets/Makeup and hair by Dhruvi Surana/IMG_20251123_111735949.webp"
-               alt="Half-up half-down bridal hairstyle"
-               style="object-position: center 25%;"
-               loading="lazy" />
-          <div class="gallery-overlay">
-            <span class="gallery-cat">Bridal Hair</span>
-            <span class="gallery-zoom">+</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- ROW 5: tall | sq | sq -->
-      <div class="gallery-item gi-tall" data-cat="bridal" data-cursor-label="View" data-index="10">
-        <div class="gallery-img-wrap">
-          <img src="assets/Makeup and hair by Dhruvi Surana/SANM6257.webp"
-               alt="Bridal in purple drape saree"
-               style="object-position: center 10%;"
-               loading="lazy" />
-          <div class="gallery-overlay">
-            <span class="gallery-cat">Bridal</span>
-            <span class="gallery-zoom">+</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="gallery-item gi-sq" data-cat="festive" data-cursor-label="View" data-index="11">
-        <div class="gallery-img-wrap">
-          <img src="assets/Makeup and hair by Dhruvi Surana/IMG-20260617-WA0063.webp"
-               alt="Cream and gold festive look"
-               style="object-position: center 20%;"
-               loading="lazy" />
-          <div class="gallery-overlay">
-            <span class="gallery-cat">Festive</span>
-            <span class="gallery-zoom">+</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="gallery-item gi-sq" data-cat="hair" data-cursor-label="View" data-index="12">
-        <div class="gallery-img-wrap">
-          <img src="assets/Makeup and hair by Dhruvi Surana/IMG-20260617-WA0066.webp"
-               alt="Floral hair with orchids and baby's breath"
-               style="object-position: center 20%;"
-               loading="lazy" />
-          <div class="gallery-overlay">
-            <span class="gallery-cat">Floral Hair</span>
-            <span class="gallery-zoom">+</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- ROW 6: sq | sq | wide -->
-      <div class="gallery-item gi-sq" data-cat="festive" data-cursor-label="View" data-index="13">
-        <div class="gallery-img-wrap">
-          <img src="assets/Makeup and hair by Dhruvi Surana/IMG-20260617-WA0080.webp"
-               alt="Festive look warm tones"
-               style="object-position: center 18%;"
-               loading="lazy" />
-          <div class="gallery-overlay">
-            <span class="gallery-cat">Festive</span>
-            <span class="gallery-zoom">+</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="gallery-item gi-sq" data-cat="festive" data-cursor-label="View" data-index="14">
-        <div class="gallery-img-wrap">
-          <img src="assets/Makeup and hair by Dhruvi Surana/IMG_20240709_095818822~2.webp"
-               alt="Festive glam look close-up"
-               style="object-position: center 22%;"
-               loading="lazy" />
-          <div class="gallery-overlay">
-            <span class="gallery-cat">Festive</span>
-            <span class="gallery-zoom">+</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="gallery-item gi-wide" data-cat="hair" data-cursor-label="View" data-index="15">
-        <div class="gallery-img-wrap">
-          <img src="assets/Makeup and hair by Dhruvi Surana/IMG-20260617-WA0028.webp"
-               alt="Half-up bridal hairstyle with crystals"
-               style="object-position: center 25%;"
-               loading="lazy" />
-          <div class="gallery-overlay">
-            <span class="gallery-cat">Hair</span>
-            <span class="gallery-zoom">+</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- ROW 7: sq | sq | sq -->
-      <div class="gallery-item gi-sq" data-cat="bridal" data-cursor-label="View" data-index="16">
-        <div class="gallery-img-wrap">
-          <img src="assets/Makeup and hair by Dhruvi Surana/IMG-20260617-WA0081.webp"
-               alt="Party glam makeup look"
-               style="object-position: center 20%;"
-               loading="lazy" />
-          <div class="gallery-overlay">
-            <span class="gallery-cat">Party Glam</span>
-            <span class="gallery-zoom">+</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="gallery-item gi-sq" data-cat="bridal" data-cursor-label="View" data-index="17">
-        <div class="gallery-img-wrap">
-          <img src="assets/Makeup and hair by Dhruvi Surana/IMG-20260617-WA0075.webp"
-               alt="Red dupatta bridal look"
-               style="object-position: center 15%;"
-               loading="lazy" />
-          <div class="gallery-overlay">
-            <span class="gallery-cat">Bridal</span>
-            <span class="gallery-zoom">+</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="gallery-item gi-sq" data-cat="bts" data-cursor-label="View" data-index="18">
-        <div class="gallery-img-wrap">
-          <img src="assets/Makeup and hair by Dhruvi Surana/IMG_20250316_111120501.webp"
-               alt="Behind the scenes at work"
-               style="object-position: center 20%;"
-               loading="lazy" />
-          <div class="gallery-overlay">
-            <span class="gallery-cat">BTS</span>
-            <span class="gallery-zoom">+</span>
-          </div>
-        </div>
-      </div>
-
-    </div>
-
-    <!-- Video Reels -->
-    <div class="video-reel-section">
-      <div class="section-header section-header--sm">
-        <p class="section-label">Reels</p>
-        <h3 class="section-title-sm">In Motion</h3>
-      </div>
-      <div class="video-grid">
-        <div class="video-item" data-cursor-label="Play" data-index="0">
-          <video src="assets/Makeup and hair by Dhruvi Surana/InShot_20250317_075511386.mp4#t=0.001" preload="metadata" muted loop playsinline class="reel-video" id="video-0"></video>
-          <div class="video-overlay">
-            <button class="play-btn magnetic" aria-label="Play video">
-              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-            </button>
-          </div>
-          <span class="video-label">Bridal Transformation</span>
-        </div>
-        <div class="video-item" data-cursor-label="Play" data-index="1">
-          <video src="assets/Makeup and hair by Dhruvi Surana/InShot_20250318_191754322.mp4#t=0.001" preload="metadata" muted loop playsinline class="reel-video" id="video-1"></video>
-          <div class="video-overlay">
-            <button class="play-btn magnetic" aria-label="Play video">
-              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-            </button>
-          </div>
-          <span class="video-label">Hair Styling Reel</span>
-        </div>
-        <div class="video-item" data-cursor-label="Play" data-index="2">
-          <video src="assets/Makeup and hair by Dhruvi Surana/InShot_20260617_150427151.mp4#t=0.001" preload="metadata" muted loop playsinline class="reel-video" id="video-2"></video>
-          <div class="video-overlay">
-            <button class="play-btn magnetic" aria-label="Play video">
-              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-            </button>
-          </div>
-          <span class="video-label">Making of a Bride</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SIGNATURE -->
-  <section class="signature-scene" id="signature">
-    <canvas id="signature-canvas" class="signature-canvas" aria-hidden="true"></canvas>
-    <div class="signature-caption">
-      <p class="section-label">The Craft</p>
-      <h2 class="section-title">Precision. Passion. <em>Perfection.</em></h2>
-    </div>
-  </section>
-
-  <!-- SERVICES -->
-  <section id="services" class="services">
-    <div class="services-bg-text" aria-hidden="true">ARTISTRY</div>
-    <div class="section-header">
-      <p class="section-label">What I Offer</p>
-      <h2 class="section-title">Services</h2>
-    </div>
-    <div class="services-grid">
-      <div class="service-card" id="service-bridal">
-        <div class="service-num">01</div>
-        <div class="service-icon">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2">
-            <circle cx="24" cy="16" r="8"/>
-            <path d="M12 36c0-6.627 5.373-12 12-12s12 5.373 12 12"/>
-            <path d="M17 8 Q24 2 31 8"/>
-          </svg>
-        </div>
-        <h3>Bridal Makeup</h3>
-        <p>From mehndi glow to reception glamour — full-day bridal packages with trials included. Timeless, photograph-ready perfection.</p>
-        <div class="service-tags">
-          <span>Trial Session</span>
-          <span>Full Day</span>
-          <span>All Occasions</span>
-        </div>
-        <div class="service-arrow">→</div>
-      </div>
-
-      <div class="service-card" id="service-hair">
-        <div class="service-num">02</div>
-        <div class="service-icon">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2">
-            <path d="M24 6 C17 6, 12 14, 14 24 C16 34, 21 38, 21 45"/>
-            <path d="M24 6 C31 6, 36 14, 34 24 C32 34, 27 38, 27 45"/>
-            <path d="M16 22 C20 26, 28 26, 32 22"/>
-          </svg>
-        </div>
-        <h3>Hair Styling</h3>
-        <p>Intricate braids, cascading curls, regal updos, or modern blowouts. Every strand placed with intention and artistry.</p>
-        <div class="service-tags">
-          <span>Updos</span>
-          <span>Braiding</span>
-          <span>Extensions</span>
-        </div>
-        <div class="service-arrow">→</div>
-      </div>
-
-      <div class="service-card" id="service-party">
-        <div class="service-num">03</div>
-        <div class="service-icon">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2">
-            <path d="M24 8 L28 20 L40 20 L30 28 L34 40 L24 32 L14 40 L18 28 L8 20 L20 20 Z"/>
-          </svg>
-        </div>
-        <h3>Party &amp; Festive</h3>
-        <p>Dazzle at every celebration. Bold eyes, luminous skin, and looks that hold all night long for any festive occasion.</p>
-        <div class="service-tags">
-          <span>Cocktail</span>
-          <span>Sangeet</span>
-          <span>Festivals</span>
-        </div>
-        <div class="service-arrow">→</div>
-      </div>
-
-      <div class="service-card" id="service-group">
-        <div class="service-num">04</div>
-        <div class="service-icon">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2">
-            <circle cx="16" cy="16" r="6"/>
-            <circle cx="32" cy="16" r="6"/>
-            <path d="M6 40 c0-5.523 4.477-10 10-10"/>
-            <path d="M26 30 c5.523 0 10 4.477 10 10"/>
-            <line x1="24" y1="28" x2="24" y2="32"/>
-          </svg>
-        </div>
-        <h3>Group Packages</h3>
-        <p>Family, bridal squad, and multi-person packages. Everyone gets the VIP treatment — coordinated and consistent looks.</p>
-        <div class="service-tags">
-          <span>Bridal Squad</span>
-          <span>Family</span>
-          <span>Events</span>
-        </div>
-        <div class="service-arrow">→</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ABOUT -->
-  <section id="about" class="about">
-    <div class="about-media">
-      <div class="about-img-stack">
-        <div class="about-img-back">
-          <img src="assets/Makeup and hair by Dhruvi Surana/IMG-20260617-WA0027.webp" alt="Bridal hair artistry by Dhruvi" loading="lazy" />
-        </div>
-        <div class="about-img-front">
-          <img src="assets/Makeup and hair by Dhruvi Surana/IMG_20250315_190144944.webp" alt="Dhruvi Surana at work" loading="lazy" />
-        </div>
-        <div class="about-badge">
-          <span class="badge-num">8+</span>
-          <span class="badge-text">Years of<br/>Excellence</span>
-        </div>
-      </div>
-    </div>
-    <div class="about-content">
-      <p class="section-label">About Me</p>
-      <h2 class="section-title">The Artist<br/>Behind the <em>Magic</em></h2>
-      <p class="about-bio">With over 8 years of experience in bridal and festive makeup, Dhruvi Surana has redefined beauty for hundreds of brides across India. Her signature approach blends traditional Indian aesthetics with contemporary techniques, creating looks that are timeless, photograph-ready, and deeply personal.</p>
-      <p class="about-bio">Every face tells a story. Dhruvi listens, understands, and translates your vision into an artful expression of beauty that makes you feel like your most radiant self on your most important day.</p>
-      <div class="about-highlights">
-        <div class="highlight">
-          <div class="highlight-dot"></div>
-          <span>Trained in advanced airbrush techniques</span>
-        </div>
-        <div class="highlight">
-          <div class="highlight-dot"></div>
-          <span>Specializes in Indian bridal &amp; editorial looks</span>
-        </div>
-        <div class="highlight">
-          <div class="highlight-dot"></div>
-          <span>Uses only premium, skin-safe products</span>
-        </div>
-        <div class="highlight">
-          <div class="highlight-dot"></div>
-          <span>Available for destination weddings</span>
-        </div>
-      </div>
-      <a href="#contact" class="btn-primary magnetic" id="about-cta">Work With Me</a>
-    </div>
-  </section>
-
-  <!-- TESTIMONIALS -->
-  <section id="testimonials" class="testimonials">
-    <div class="section-header">
-      <p class="section-label">Kind Words</p>
-      <h2 class="section-title">What Brides Say</h2>
-    </div>
-    <div class="testimonial-track-wrap">
-      <div class="testimonial-track" id="testimonial-track">
-        <div class="testimonial-card">
-          <div class="testimonial-quote">"</div>
-          <p>Dhruvi made me feel like an absolute queen on my wedding day. Her attention to detail is unparalleled — she listened to every tiny thing I wanted and delivered a look beyond my dreams.</p>
-          <div class="testimonial-author">
-            <div class="author-avatar">P</div>
-            <div>
-              <strong>Priya Shah</strong>
-              <span>Bride, Ahmedabad</span>
-            </div>
-          </div>
-        </div>
-        <div class="testimonial-card">
-          <div class="testimonial-quote">"</div>
-          <p>I was so nervous about my reception look. Dhruvi calmed me down and created the most stunning makeup I've ever seen on myself. Everyone couldn't stop complimenting me!</p>
-          <div class="testimonial-author">
-            <div class="author-avatar">N</div>
-            <div>
-              <strong>Neha Mehta</strong>
-              <span>Bride, Surat</span>
-            </div>
-          </div>
-        </div>
-        <div class="testimonial-card">
-          <div class="testimonial-quote">"</div>
-          <p>The hair styling was absolutely gorgeous. My braided updo stayed perfect from morning to midnight. Dhruvi is not just an artist, she's a magician with hair.</p>
-          <div class="testimonial-author">
-            <div class="author-avatar">R</div>
-            <div>
-              <strong>Riya Patel</strong>
-              <span>Bride, Vadodara</span>
-            </div>
-          </div>
-        </div>
-        <div class="testimonial-card">
-          <div class="testimonial-quote">"</div>
-          <p>Booked Dhruvi for my entire bridal squad — 7 people! She managed everyone beautifully and we all looked absolutely cohesive and stunning. Would recommend to every bride.</p>
-          <div class="testimonial-author">
-            <div class="author-avatar">S</div>
-            <div>
-              <strong>Sonal Joshi</strong>
-              <span>Bride, Rajkot</span>
-            </div>
-          </div>
-        </div>
-        <div class="testimonial-card">
-          <div class="testimonial-quote">"</div>
-          <p>My engagement look was straight out of a magazine. Dhruvi understood exactly what I wanted without me even having the right words. Pure talent and professionalism.</p>
-          <div class="testimonial-author">
-            <div class="author-avatar">K</div>
-            <div>
-              <strong>Kavya Desai</strong>
-              <span>Bride, Mumbai</span>
-            </div>
-          </div>
-        </div>
-      </div>
-      <button class="testimonial-prev magnetic" id="testimonial-prev" aria-label="Previous">‹</button>
-      <button class="testimonial-next magnetic" id="testimonial-next" aria-label="Next">›</button>
-    </div>
-    <div class="testimonial-dots" id="testimonial-dots">
-      <button class="t-dot active" aria-label="Testimonial 1"></button>
-      <button class="t-dot" aria-label="Testimonial 2"></button>
-      <button class="t-dot" aria-label="Testimonial 3"></button>
-      <button class="t-dot" aria-label="Testimonial 4"></button>
-      <button class="t-dot" aria-label="Testimonial 5"></button>
-    </div>
-  </section>
-
-  <!-- CONTACT -->
-  <section id="contact" class="contact">
-    <div class="contact-left">
-      <p class="section-label">Get In Touch</p>
-      <h2 class="section-title">Let's Create<br/>Something <em>Beautiful</em></h2>
-      <p class="contact-sub">Ready to look and feel your absolute best? Reach out to discuss your vision, check availability, or book a consultation.</p>
-      <div class="contact-info">
-        <a href="tel:+919730143329" class="contact-item" id="contact-phone">
-          <div class="contact-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 014.9 12.14 19.79 19.79 0 011.84 3.58 2 2 0 013.81 1.42h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L7.91 9.91a16 16 0 006.29 6.29l1.56-1.56a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
-          </div>
-          <div>
-            <span class="contact-item-label">Call / WhatsApp</span>
-            <span class="contact-item-val">+91 97301 43329</span>
-          </div>
-        </a>
-        <a href="mailto:dhruvisurana002@gmail.com" class="contact-item" id="contact-email">
-          <div class="contact-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-          </div>
-          <div>
-            <span class="contact-item-label">Email</span>
-            <span class="contact-item-val">dhruvisurana002@gmail.com</span>
-          </div>
-        </a>
-        <div class="contact-item" id="contact-location">
-          <div class="contact-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
-          </div>
-          <div>
-            <span class="contact-item-label">Based In</span>
-            <span class="contact-item-val">Pune, India</span>
-          </div>
-        </div>
-      </div>
-      <div class="social-links">
-        <a href="https://wa.me/919730143329" class="social-link magnetic" id="social-whatsapp" aria-label="WhatsApp" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
-          WhatsApp
-        </a>
-        <a href="#" class="social-link magnetic" id="social-instagram" aria-label="Instagram">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-          Instagram
-        </a>
-        <a href="#" class="social-link magnetic" id="social-facebook" aria-label="Facebook">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
-          Facebook
-        </a>
-      </div>
-    </div>
-
-    <div class="contact-right">
-      <form class="contact-form" id="contact-form" novalidate>
-        <div class="form-row">
-          <div class="form-group">
-            <label for="name">Your Name</label>
-            <input type="text" id="name" name="name" placeholder="Priya Sharma" required />
-          </div>
-          <div class="form-group">
-            <label for="phone">Phone / WhatsApp</label>
-            <input type="tel" id="phone" name="phone" placeholder="+91 98765 43210" required />
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="email">Email Address</label>
-          <input type="email" id="email" name="email" placeholder="priya@example.com" />
-        </div>
-        <div class="form-group">
-          <label for="occasion">Occasion</label>
-          <select id="occasion" name="occasion">
-            <option value="">Select an occasion</option>
-            <option>Bridal Makeup</option>
-            <option>Hair Styling</option>
+    <section class="contact" id="contact">
+      <h2>Tell me about your&nbsp;day</h2>
+      <p class="contact-lead">Fill this in and it opens as a WhatsApp message to Dhruvi, ready to send.</p>
+      <form id="enquiry" action="https://wa.me/919730143329" method="get" target="_blank">
+        <input type="hidden" name="text" value="Hi Dhruvi, I'd like to check a date with you." />
+        <label>Your name<input id="f-name" type="text" autocomplete="name" required /></label>
+        <label>Occasion
+          <select id="f-occasion" required>
+            <option value="">Choose one</option>
+            <option>Bridal makeup</option>
+            <option>Hair styling</option>
             <option>Engagement</option>
-            <option>Party / Festive</option>
-            <option>Group Booking</option>
-            <option>Other</option>
+            <option>Party or festive</option>
+            <option>Group booking</option>
+            <option>Something else</option>
           </select>
-        </div>
-        <div class="form-group">
-          <label for="date">Event Date</label>
-          <input type="date" id="date" name="date" />
-        </div>
-        <div class="form-group">
-          <label for="message">Tell Me About Your Vision</label>
-          <textarea id="message" name="message" rows="4" placeholder="Describe your dream look, inspiration, or any specific requirements..."></textarea>
-        </div>
-        <button type="submit" class="btn-primary btn-full magnetic" id="form-submit">Send Message</button>
-        <div class="form-success" id="form-success">
-          ✓ Message sent! I'll get back to you within 24 hours.
-        </div>
+        </label>
+        <label>Event date<input id="f-date" type="date" /></label>
+        <label class="wide">Anything else? <small>Optional</small><textarea id="f-note" rows="3" placeholder="Venue, number of people, a look you love"></textarea></label>
+        <button class="btn wide" type="submit">Open in WhatsApp</button>
       </form>
-    </div>
-  </section>
+      <address>
+        <a href="tel:+919730143329">+91 97301 43329</a>
+        <a href="mailto:dhruvisurana002@gmail.com">dhruvisurana002@gmail.com</a>
+        <span>Pune, India</span>
+      </address>
+    </section>
+  </main>
 
-  <!-- FOOTER -->
-  <footer class="footer">
-    <div class="footer-top">
-      <div class="footer-brand">
-        <p class="footer-logo">Dhruvi Surana</p>
-        <p class="footer-tagline">Makeup &amp; Hair Artist</p>
-      </div>
-      <div class="footer-links">
-        <a href="#portfolio">Portfolio</a>
-        <a href="#services">Services</a>
-        <a href="#about">About</a>
-        <a href="#contact">Contact</a>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <p>&copy; 2026 Dhruvi Surana. All rights reserved.</p>
-      <p>Made with <span class="heart">♥</span> for every beautiful face</p>
-    </div>
+  <footer class="foot">
+    <p>&copy; 2026 Dhruvi Surana</p>
+    <p>Bust: <cite>Zenobia in Chains</cite> by Harriet Hosmer, c. 1859, Saint Louis Art Museum. Scan by <a href="https://threedscans.com" rel="noopener" target="_blank">Three D Scans</a>.</p>
   </footer>
 
-  <!-- LIGHTBOX -->
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
-    <button class="lightbox-close" id="lightbox-close" aria-label="Close">✕</button>
-    <button class="lightbox-prev" id="lightbox-prev" aria-label="Previous image">‹</button>
-    <button class="lightbox-next" id="lightbox-next" aria-label="Next image">›</button>
-    <div class="lightbox-inner">
-      <img src="" alt="" id="lightbox-img" />
-    </div>
-    <div class="lightbox-counter" id="lightbox-counter">1 / 19</div>
-  </div>
+  <a class="book" id="book" href="https://wa.me/919730143329?text=Hi%20Dhruvi%2C%20I%27d%20like%20to%20check%20a%20date%20with%20you." target="_blank" rel="noopener">Check your date on WhatsApp</a>
+
+  <dialog class="viewer" id="viewer" aria-label="Photo viewer">
+    <div class="viewer-track" id="viewer-track"></div>
+    <button class="viewer-prev" type="button" aria-label="Previous photo"></button>
+    <button class="viewer-next" type="button" aria-label="Next photo"></button>
+    <button class="viewer-close" type="button" data-close>Close</button>
+  </dialog>
 
   <script type="importmap">
-  { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+  { "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+  } }
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/SplitText.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
-  <script type="module" src="js/hero-scene.js"></script>
-  <script type="module" src="js/motion.js"></script>
-  <script src="main.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+  <script type="module" src="js/stage.js" onerror="document.documentElement.classList.remove('is-live')"></script>
 </body>
 </html>
