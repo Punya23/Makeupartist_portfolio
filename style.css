@@ -72,7 +72,7 @@ dialog { border: 0; padding: 0; max-width: none; max-height: none; }
   font: 900 var(--fs)/.82 var(--display); font-variation-settings: 'opsz' 11;
   animation: rise 1.1s var(--ease) both; animation-delay: calc(.35s + var(--i) * .11s);
 }
-.soul b.over { color: var(--rose); }
+.soul b.over { color: var(--rose); font-variation-settings: 'opsz' 6; } /* heaviest hairlines: the crossbar has to survive the photo */
 .l1 { --x: 14%; --y: 17%; --d: -90; }
 .l2 { --x: 50%; --y: 9%; --d: 60; }
 .l3 { --x: 86%; --y: 22%; --d: -150; }
@@ -202,7 +202,6 @@ dialog { border: 0; padding: 0; max-width: none; max-height: none; }
   .l4 { --x: 58.33%; --y: 50%; }
   .l5 { --x: 75%; --y: 20%; }
   .l6 { --x: 91.66%; --y: 58%; }
-  .soul b.l5 { color: var(--ink); } /* column 5 has no photo behind it */
   .soul-note { left: calc(33.333% + 1rem); right: auto; width: calc(16.666% - 1.5rem); max-width: 12rem; top: 52%; }
 }
 @media (min-width: 900px) {
